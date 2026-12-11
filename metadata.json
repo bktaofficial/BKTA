@@ -1,0 +1,8 @@
+{
+  "name": "Bushra Khan Talent Agency (BKTA)",
+  "description": "Bushra Khan Talent Agency (BKTA) — Karachi 🎬\nOfficial Talent \u0026 Casting Portal. Get your QR-verified Artist ID, audition for dramas, films \u0026 commercials, and track every PKR payout live.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

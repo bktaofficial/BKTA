@@ -1,0 +1,968 @@
+Requirement 1
+
+اچھا مجھے یہ بتاؤ جو ہم نے سافٹ ویئر بنایا ہے ابھی Bushra Khan Talent Agency کا، تو اس کے اندر کیا میں کوئی ایسا فیچر رکھ سکتا ہوں کہ جب یہ لائیو چل رہا ہو تو اس کے اوپر ٹریفک آ رہا ہو جا رہا ہو یا جو بھی معاملہ ہو، مجھے اس پہ لیڈز آ رہی ہوں، آرٹسٹ آ رہے ہوں۔ مطلب پوری اس کی سجیشن مجھے ملے کہ یار یہ کروں گا تو یہ ہوگا۔ یہ کرنا چاہیے، ایسے فائدہ ہوگا۔ تو لائیو ہونے کے بعد ایسی کوئی سجیشن کی ٹرک بن سکتی ہے؟ پیسے کمانے، ارننگ کے حوالے سے کہ زیادہ سے زیادہ رجسٹریشن اس کے اوپر جو ہے نا وہ بڑھنے لگیں۔ کہ کون سے ایریا کو ٹارگٹ کرنا ہے کراچی میں، کہاں کی آڈینس کو لانا ہے، کہاں لوگ جو ہے بہت زیادہ اس وقت انٹرسٹڈ ہیں شوبز میں کام کرنے کے لیے کراچی سے۔ کون لوگ ہیں، ان کا ڈیٹا یا اس طرح کی چیزیں
+
+بالکل! بلکہ میری رائے میں Bushra Khan Talent Agency (BKTA) کے سافٹ ویئر میں ایک ایسا فیچر ہونا چاہیے جو صرف آرٹسٹس کا ریکارڈ نہ رکھے بلکہ خود بزنس کی گروتھ، مارکیٹنگ، لیڈز اور آمدنی بڑھانے کے لیے آپ کو روزانہ تجاویز بھی دے۔
+میں اسے BKTA کا ایک الگ اور اہم ماڈیول بناؤں گا:
+BKTA Growth Intelligence & Business Earning System
+تجویز کردہ نیا ماڈیول
+Live Analytics + AI Recommendations
+اس کا مقصد یہ ہوگا کہ آپ جب بھی Admin Panel کھولیں تو آپ کو معلوم ہو:
+•	اس وقت ویب سائٹ پر کتنے لوگ موجود ہیں؟
+•	کتنے لوگ آرٹسٹ بننے میں دلچسپی لے رہے ہیں؟
+•	کراچی کے کن علاقوں سے زیادہ لوگ آ رہے ہیں؟
+•	کون سے لوگ رجسٹریشن فارم کھول کر چھوڑ دیتے ہیں؟
+•	کس اشتہار سے سب سے زیادہ رجسٹریشن ہو رہی ہیں؟
+•	کس عمر کے لوگ شوبز میں آنے کے لیے زیادہ دلچسپی دکھا رہے ہیں؟
+•	آج کتنی آمدنی ہوئی اور کتنی متوقع ہے؟
+•	اگلا قدم کیا ہونا چاہیے تاکہ رجسٹریشن اور آمدنی بڑھے؟
+یعنی آپ کو صرف اعداد و شمار نہیں بلکہ ان اعداد و شمار کی بنیاد پر کاروباری فیصلے کرنے کی تجاویز بھی ملیں۔
+1۔ Live Traffic Monitoring — ویب سائٹ پر اس وقت کیا ہو رہا ہے؟
+Rybbit - Cookieless Google Analytics Replacement | Rybbit
+rybbit.com
+Admin Panel میں ایک Live Traffic Dashboard ہو۔
+مثلاً:
+معلومات	مثال
+اس وقت Active Visitors	38
+آج کے Visitors	1,250
+نئے Visitors	980
+Artist Registration شروع	145
+فارم مکمل کرنے والے	62
+WhatsApp پر رابطہ	41
+Paid Registrations	35
+یہ صرف سمجھانے کے لیے فرضی اعداد ہیں۔
+اس کا فائدہ: آپ کو فوراً پتا چلے گا کہ لوگ ویب سائٹ پر آ تو رہے ہیں لیکن رجسٹریشن کیوں نہیں کر رہے۔
+مثلاً اگر 500 لوگ رجسٹریشن پیج پر آئیں اور صرف 30 فارم مکمل کریں تو سسٹم تجویز دے:
+Registration Conversion کم ہے۔ فارم کو مختصر کریں، فیس اور رجسٹریشن کے مراحل واضح کریں اور موبائل پر فارم کی کارکردگی بہتر بنائیں۔
+2۔ Karachi Audience Intelligence — کراچی کے کن علاقوں کو ٹارگٹ کرنا ہے؟
+Map two different spatial files with Folium | by Mursal Saleem | Medium
+medium.com
+یہ میرے خیال میں آپ کے لیے سب سے اہم فیچرز میں سے ایک ہوگا۔
+کراچی کو مختلف Marketing Zones میں تقسیم کریں:
+علاقہ	ٹارگٹنگ زون
+گلشنِ اقبال	East
+جوہر، صفورا	East
+نارتھ ناظم آباد	Central
+فیڈرل بی ایریا	Central
+لیاقت آباد	Central
+ڈیفنس، کلفٹن	South
+صدر، پی ای سی ایچ ایس	South
+ملیر، شاہ فیصل	East
+کورنگی، لانڈھی	East
+نیو کراچی	Central
+یہ ابتدائی ٹیسٹنگ کے لیے علاقوں کی فہرست ہے، ثابت شدہ شوبز ڈیمانڈ کی رینکنگ نہیں۔
+سسٹم کو کیا کرنا چاہیے؟
+ہر آرٹسٹ رجسٹریشن میں یہ معلومات محفوظ ہوں:
+•	شہر
+•	علاقہ
+•	عمر کی حد
+•	Male / Female / Other
+•	دلچسپی: Acting، Modeling، Singing، Hosting
+•	تجربہ: Fresh یا Experienced
+•	کس ذریعے سے BKTA تک پہنچے؟
+اس کے بعد سسٹم ایک Area-wise Report بنائے۔
+Lead Generation Report Template - Track Sales Leads | Mokkup.ai
+mokkup.ai
+مثال کے طور پر:
+علاقہ	Leads	مکمل رجسٹریشن
+گلشن	180	55
+جوہر	145	42
+نارتھ ناظم آباد	110	35
+ڈیفنس	90	20
+ملیر	80	28
+یہ فرضی ڈیٹا ہے۔ اصل رپورٹ آپ کے اپنے سسٹم کے ریکارڈ سے بنے گی۔
+اہم بات: ہمیں یہ معلوم ہو سکے گا کہ کس علاقے سے صرف وزیٹر آ رہے ہیں اور کس علاقے سے واقعی پیسے دے کر آرٹسٹ رجسٹر ہو رہے ہیں۔
+3۔ Lead Generation System — ہر دلچسپی رکھنے والے شخص کو Lead بنائیں
+یہاں ایک بہت اہم چیز ہے۔
+ہر شخص جو ویب سائٹ پر آئے ضروری نہیں کہ فوراً رجسٹریشن کرے۔ لیکن اگر وہ دلچسپی ظاہر کرے تو اسے Lead میں تبدیل کرنا چاہیے۔
+مثلاً:
+BKTA Lead Management
+320
+New Leads
+115
+Contacted
+65
+Interested
+35
+Converted
+Lead Status
+1.	New Lead — نیا رابطہ
+2.	Contacted — رابطہ کر لیا
+3.	Interested — دلچسپی ظاہر کی
+4.	Follow-up — دوبارہ رابطہ کرنا ہے
+5.	Registered — آرٹسٹ رجسٹر ہو گیا
+6.	Not Interested — دلچسپی نہیں
+ہر Lead کے ساتھ نام، فون نمبر، شہر، دلچسپی، رابطے کا ذریعہ اور Follow-up Date ہو۔
+WhatsApp کے ذریعے بھی رابطہ کرنے کا آپشن ہو، لیکن صرف ان لوگوں سے جنہوں نے رابطے کی اجازت دی ہو۔
+4۔ AI Business Advisor — سافٹ ویئر خود آپ کو مشورے دے
+Marketing Intelligence AI | pl8ypus
+pl8ypus.io
+یہ پورے سسٹم کا سب سے دلچسپ حصہ ہوگا۔
+مثلاً روزانہ Admin Panel میں ایک سیکشن ہو:
+Today's BKTA Business Recommendations
+فرضی مثالیں:
+آج کی کاروباری تجاویز
+AI Insights
+Marketing
+گلشن اور جوہر میں اشتہارات ٹیسٹ کریں۔
+پچھلے سات دن میں ان علاقوں سے زیادہ رجسٹریشن لیڈز آئی ہیں۔ اشتہاری بجٹ کا محدود حصہ یہاں ٹیسٹ کریں۔
+Conversion
+رجسٹریشن فارم میں بہتری لائیں۔
+فارم شروع کرنے والوں اور مکمل کرنے والوں کے درمیان فرق زیادہ ہے۔
+Revenue
+Pending Payments پر Follow-up کریں۔
+22 لوگوں نے رجسٹریشن شروع کی مگر ادائیگی مکمل نہیں کی۔
+Growth
+Female Modeling اور Acting کے لیے الگ مہم چلائیں۔
+دونوں کی رجسٹریشن اور Conversion الگ ناپیں تاکہ بجٹ درست جگہ لگے۔
+یہ صرف مثالیں ہیں۔ حقیقی تجاویز دستیاب اور قابلِ اعتماد ڈیٹا کی بنیاد پر تیار ہوں گی۔
+اس میں تین سطحیں رکھیں:
+1.	Daily Suggestions — روزانہ کی تجاویز۔
+2.	Weekly Business Report — ہفتہ وار کارکردگی۔
+3.	Monthly Growth Strategy — اگلے مہینے کی مارکیٹنگ حکمتِ عملی۔
+AI کو یہ بھی بتانا چاہیے کہ اس کی تجویز کس ڈیٹا کی بنیاد پر ہے اور اس میں کتنے شواہد موجود ہیں۔
+5۔ Marketing Campaign Tracker — کون سا اشتہار پیسے کما کر دے رہا ہے؟
+یہ فیچر لازمی ہونا چاہیے۔
+BKTA کے اشتہارات مختلف پلیٹ فارمز پر چلیں گے:
+•	Facebook Ads
+•	Instagram Ads
+•	TikTok Ads
+•	Google Search Ads
+•	WhatsApp Campaigns
+ہر اشتہار کے ساتھ ایک منفرد Tracking Link ہو۔
+مثلاً:
+•	bkta.pk/register?source=facebook
+•	bkta.pk/register?source=instagram
+•	bkta.pk/register?source=tiktok
+اس طرح آپ دیکھ سکیں گے:
+پلیٹ فارم	Leads	Paid Registrations
+Facebook	200	45
+Instagram	150	38
+TikTok	300	25
+Google	80	20
+یہ فرضی مثال ہے۔
+اس سے معلوم ہوگا کہ کس پلیٹ فارم پر خرچ کرنے سے حقیقی رجسٹریشن مل رہی ہے، صرف Likes اور Views نہیں۔
+اس کے لیے Google Analytics 4، Meta Pixel اور جہاں ممکن ہو Meta Conversions API استعمال کیے جائیں۔ WhatsApp Click Tracking اور UTM Tracking بھی شامل ہو۔
+6۔ Earning & Revenue Intelligence
+آپ کے موجودہ بزنس ماڈل میں:
+•	آرٹسٹ رجسٹریشن فیس: Rs. 1,000
+•	سالانہ Renewal
+•	Additional Audition Fees
+•	Casting-related Fees
+ان سب کو الگ الگ ٹریک کرنا چاہیے۔
+Internal Tools | UI Bakery Solutions
+uibakery.io
+مثلاً سسٹم یہ رپورٹ بنائے:
+آمدنی کی قسم	ماہانہ آمدنی
+New Registrations	Rs. 100,000
+Renewals	Rs. 25,000
+Audition Fees	Rs. 30,000
+Casting Services	Rs. 45,000
+Total	Rs. 200,000
+اس کے ساتھ:
+•	Marketing Expenses
+•	Software Expenses
+•	Staff Salaries
+•	Payment Gateway Charges
+•	Net Profit
+•	Outstanding Payments
+بھی دکھائے جائیں۔
+AI یہ بھی بتائے کہ اگلے مہینے کتنی آمدنی کا امکان ہے، مگر یہ پیش گوئی ہوگی، ضمانت نہیں۔
+ایک اور اہم بات: آرٹسٹ کو یہ واضح ہونا چاہیے کہ رجسٹریشن یا Audition Fee ادا کرنے سے ڈرامے میں رول ملنے کی ضمانت نہیں ہوتی۔
+7۔ Competitor & Market Intelligence
+یہ بھی ایک مفید ماڈیول ہوگا۔
+سسٹم مارکیٹ میں موجود دیگر Talent Agencies، Casting Agencies اور ان کی عوامی مارکیٹنگ سرگرمیوں کا جائزہ لے۔
+مثلاً:
+•	کون سی ایجنسیاں نئے آرٹسٹس کی رجسٹریشن مہم چلا رہی ہیں؟
+•	کس قسم کے Auditions کی تشہیر ہو رہی ہے؟
+•	کون سے Acting Categories میں مواقع کی تشہیر زیادہ ہے؟
+•	کون سے سوشل میڈیا موضوعات پر زیادہ Engagement مل رہی ہے؟
+•	BKTA اپنی تشہیر میں کیا نیا کر سکتی ہے؟
+یہ معلومات عوامی ویب سائٹس اور سوشل میڈیا کے دستیاب ڈیٹا سے لی جا سکتی ہیں۔
+کسی دوسری ایجنسی کے نجی آرٹسٹ ڈیٹا یا لوگوں کی غیر عوامی معلومات حاصل کرنے کا نظام نہیں بنانا چاہیے۔
+8۔ اصل میں لوگوں کا ڈیٹا کہاں سے آئے گا؟
+یہاں ایک اہم فرق سمجھیں:
+ڈیٹا	کہاں سے ملے گا؟
+Live Website Visitors	Google Analytics
+Visitors کے شہر/علاقے کا اندازہ	Analytics اور IP-based aggregate data
+آرٹسٹ کا اصل علاقہ	Registration Form
+عمر اور دلچسپی	رضاکارانہ Registration
+اشتہارات کی کارکردگی	Meta / TikTok / Google
+حقیقی Leads	BKTA Lead Management
+Payments	JazzCash / Easypaisa
+رجسٹریشن کی آمدنی	BKTA Database
+آپ کو انفرادی لوگوں کے نام اور فون نمبر صرف اسی وقت ملنے چاہئیں جب وہ خود رابطہ کریں یا اپنی معلومات فراہم کریں۔ صرف ویب سائٹ وزٹ کرنے والے ہر شخص کی شناخت حاصل نہیں کی جا سکتی۔
+9۔ BKTA Admin Panel کا مجوزہ مکمل ڈھانچہ
+میں آپ کے Admin Panel میں یہ نیا Structure تجویز کرتا ہوں:
+BKTA ADMIN CONTROL CENTER
+Live Traffic
+Artist Analytics
+Lead Management
+Karachi Heatmap
+Campaign Tracker
+AI Business Advisor
+Revenue Intelligence
+Growth Reports
+Market Intelligence
+Follow-up Manager
+Daily Business Report
+Automated
+روزانہ کی Leads، Registrations، Payments، Marketing Cost اور AI Suggestions کی رپورٹ۔
+10۔ اسے مرحلہ وار کیسے بنانا چاہیے؟
+ایک اہم بات: آپ نے BKTA کے سافٹ ویئر کے لیے پہلے Rs. 150,000 کا ابتدائی بجٹ مقرر کیا تھا اور Rs. 20,000 ماہانہ سوشل میڈیا بجٹ رکھا تھا۔ اس لیے میں پورا مہنگا AI سسٹم ایک ساتھ بنوانے کے بجائے اسے مراحل میں بنوانے کا مشورہ دوں گا۔
+مرحلہ	فیچرز
+Phase 1	Live Traffic، Registration Analytics، Lead Management، Area Reports
+Phase 2	Meta Pixel، Campaign Tracking، Revenue Dashboard، WhatsApp Tracking
+Phase 3	AI Business Advisor، Weekly Reports، Market Intelligence
+Phase 4	Advanced Forecasting، Automated Marketing Recommendations
+ایک ضروری تکنیکی نکتہ: آپ کی ویب سائٹ کے موجودہ Registration Forms ابھی Demo حالت میں ہیں۔ اس لیے Analytics کو حقیقی نتائج دینے کے لیے پہلے Backend، Database اور Payment Verification کے ساتھ مربوط کرنا ہوگا۔
+تمام ڈیٹا، Domain، Hosting، Source Code اور Analytics Accounts کی ملکیت BKTA کے پاس ہونی چاہیے۔
+11۔ میری سب سے اہم تجویز: AI خود بتائے کہ اگلا قدم کیا ہونا چاہیے
+میں چاہوں گا کہ Admin Panel میں ایک ایسا فیچر ہو جس کا نام ہو:
+BKTA Growth Command Center
+Your Business. Your Data. Your Next Move.
+یہ سسٹم روزانہ آپ کو بتائے:
+•	کہاں اشتہار چلانا چاہیے؟
+•	کس Category کے آرٹسٹس کی رجسٹریشن بڑھانی چاہیے؟
+•	کس علاقے میں زیادہ Leads پیدا ہو رہی ہیں؟
+•	کس مہم پر بجٹ کم یا زیادہ کرنا چاہیے؟
+•	کتنی Leads ابھی Follow-up کے انتظار میں ہیں؟
+•	آمدنی بڑھانے کے لیے اگلا بہترین قابلِ پیمائش تجربہ کیا ہو سکتا ہے؟
+مثالی AI مشورہ
+"گزشتہ 14 دن میں Instagram سے 75 آرٹسٹ Leads موصول ہوئی ہیں۔ ان میں سے 20 نے رجسٹریشن مکمل کی۔ اگلے ہفتے Instagram Campaign کے لیے ایک محدود بجٹ ٹیسٹ کریں اور فارم مکمل کرنے کی شرح کا موازنہ کریں۔"
+Data-driven Recommendations
+اب ایک فیصلہ کرنا ہے
+میری تجویز ہے کہ اس پورے سسٹم کا نام BKTA Growth Intelligence System رکھا جائے اور یہ آپ کے موجودہ Admin Panel کا حصہ ہو، کوئی الگ سافٹ ویئر نہ ہو۔
+لیکن میں ایک اضافی صلاحیت بھی شامل کرنا چاہتا ہوں: AI صرف مشورہ نہ دے بلکہ آپ کی منظوری کے بعد Marketing Campaign کے لیے Ad Copy، پوسٹس، آڈینس ٹیسٹ اور بجٹ کی تقسیم بھی تیار کرے۔
+کیا آپ چاہتے ہیں کہ میں اب اس پورے BKTA Growth Intelligence System کی مکمل Developer Requirements تیار کروں، جس میں ہر فیچر، Database Fields، Dashboard، Tracking، AI Logic اور Implementation Scope واضح ہو، تاکہ آپ براہِ راست اپنے Software Developer کو دے سکیں؟
+
+
+
+Requirement 2
+اچھا اسی طرح میں اپنے بزنس کے جو سوشل میڈیا اکاؤنٹس ہیں، ٹک ٹاک، انسٹا، فیس بک تو اگر ان کے لنک دوں تو کیا ان کا بھی ڈیٹا اسی طرح کمپائل ہو کے آ سکتا ہے؟ یہ پتہ چل سکے کہ بھئی کیا رپورٹ ہے؟ یہی سیم رپورٹ آٹومیٹکلی ان کے لنک سے ہوس کو اپروچ کر کے پتہ چل سکے کوئی ہے ایسی سیٹنگ ہو سکتی ہے؟
+
+جی بالکل! اور یہ فیچر تو BKTA کے لیے بہت فائدہ مند ثابت ہو سکتا ہے۔ آپ اپنے TikTok، Instagram اور Facebook کے اکاؤنٹس ایک ہی جگہ Connect کر دیں اور پھر آپ کے سافٹ ویئر میں تینوں پلیٹ فارمز کی مشترکہ سوشل میڈیا رپورٹ آنا شروع ہو جائے۔
+اسے ہم BKTA Social Media Intelligence & Performance Center کا نام دے سکتے ہیں۔
+اس کا مقصد یہ ہوگا کہ آپ کو تین الگ الگ ایپس کھول کر اعداد و شمار دیکھنے کی ضرورت نہ پڑے۔ آپ BKTA Admin Panel میں بیٹھ کر تمام اکاؤنٹس کی کارکردگی دیکھ سکیں۔
+البتہ ایک اہم فرق ہے: صرف سوشل میڈیا پروفائل کے لنکس دینے سے نجی Analytics نہیں ملتیں۔ اس کے لیے متعلقہ اکاؤنٹس کو باقاعدہ اجازت کے ساتھ API کے ذریعے Connect کرنا ہوگا۔
+1۔ تینوں سوشل میڈیا اکاؤنٹس سے کون سا ڈیٹا مل سکتا ہے؟
+Duran — governed AI knowledge across channels
+Instagram Business / Creator
+•	Followers اور ان میں اضافہ یا کمی
+•	Reach اور Impressions
+•	Reels Views اور Engagement
+•	Likes، Comments، Shares، Saves
+•	Audience کی عمر، جنس اور دستیاب جغرافیائی معلومات
+•	بہترین کارکردگی والی پوسٹس
+Professional Account اور مجاز API Access ضروری
+developers.secure.facebook.com+1
+Promo
+Facebook Business Page
+•	Page Followers اور Growth
+•	Post Reach اور Engagement
+•	Video اور Reels Performance
+•	Shares، Comments اور Reactions
+•	دستیاب Audience Demographics
+•	Ad Campaign Performance
+Page Admin / مناسب Analyze Permission ضروری
+Meta for Developers+1
+Nos réseaux sociaux | EDF FR
+TikTok Business / Creator
+•	Followers اور Growth
+•	Video Views
+•	Likes، Comments اور Shares
+•	Top Performing Videos
+•	Audience Age، Gender اور Cities (دستیاب مجاز Analytics کے مطابق)
+•	Video Engagement اور Account Performance
+TikTok OAuth اور منظور شدہ API Scopes ضروری
+TikTok for Developers+2
+TikTok میں ایک خاص بات ہے: عام Developer Display API اور TikTok Business Accounts API کی صلاحیتیں ایک جیسی نہیں ہیں۔ تفصیلی Business Analytics کے لیے متعلقہ Accounts API کی منظوری درکار ہو سکتی ہے۔ 
+TikTok API for Business+1
+2۔ تینوں کی ایک Combined Report
+میں چاہوں گا کہ آپ کے Admin Panel میں یہ ڈیش بورڈ بنے:
+BKTA Social Media Overview
+Dashboard Concept
+مثالی اعداد و شمار، اصل اکاؤنٹس سے حاصل شدہ نہیں۔
+Combined Followers
+25,850
++8.4% Growth
+Monthly Views
+425K
++16.2%
+Total Engagement
+32,400
+Social Leads
+680
+Platform-wise Performance
+Instagram
+12,500 Followers
+180K Views
+Facebook
+8,200 Followers
+145K Views
+TikTok
+5,150 Followers
+100K Views
+Social Media Leads
+680
+سوشل میڈیا سے آنے والے لوگوں میں سے کتنے BKTA کے Registration Form تک پہنچے، کتنے رجسٹر ہوئے اور کتنے نے ادائیگی کی۔
+3۔ AI خود آپ کو سوشل میڈیا کی تجاویز دے
+مثلاً:
+•	Instagram پر Reels زیادہ چل رہی ہیں تو مزید Casting-related Reels بنائیں۔
+•	TikTok پر کسی خاص قسم کی ویڈیو زیادہ دیکھی جا رہی ہے تو اسی موضوع پر نئی ویڈیو بنائیں۔
+•	Facebook سے Leads زیادہ آ رہی ہیں تو اس کے اشتہاری بجٹ کا جائزہ لیں۔
+•	کسی پوسٹ پر بہت زیادہ Views لیکن کم Registration ہوں تو اس کی Call to Action بہتر کریں۔
+•	کسی علاقے سے زیادہ آرٹسٹ آ رہے ہوں تو وہاں الگ Marketing Campaign چلائیں۔
+ایک اور اہم فیچر: AI آپ کو بتائے کہ کون سی ویڈیو صرف مقبول ہے اور کون سی ویڈیو حقیقت میں پیسے دے کر رجسٹر ہونے والے آرٹسٹس لا رہی ہے۔
+4۔ خودکار رپورٹ کب آئے گی؟
+رپورٹ	وقت
+Social Media Daily Report	روزانہ
+Weekly Performance	ہر پیر
+Monthly Growth Report	ہر ماہ
+Best Performing Content	روزانہ
+Leads & Registration Report	روزانہ
+AI Marketing Suggestions	روزانہ
+یہ رپورٹ Email یا Admin Dashboard پر بھی دستیاب ہو سکتی ہے۔ API کی اجازت اور پلیٹ فارم کی Data Refresh Limit کے مطابق ڈیٹا اپ ڈیٹ ہوگا، ہر چیز Live ہونا ضروری نہیں۔ 
+Meta for Developers+1
+5۔ Developer کو کیا بنانا ہوگا؟
+اس کے لیے یہ تکنیکی چیزیں شامل ہوں:
+1.	Meta Developer App — Instagram اور Facebook Integration۔
+2.	TikTok Developer App — TikTok Integration۔
+3.	OAuth Login — اکاؤنٹ کے مالک کی اجازت سے Connect کرنا۔
+4.	Secure Token Storage — Access Tokens محفوظ رکھنا۔
+5.	Automated Data Sync — مقررہ وقفوں سے ڈیٹا اپ ڈیٹ کرنا۔
+6.	Unified Analytics Database — تینوں کی رپورٹس ایک جگہ جمع کرنا۔
+7.	AI Recommendation Engine — ڈیٹا کی بنیاد پر تجاویز بنانا۔
+کسی بھی اکاؤنٹ کا پاس ورڈ سافٹ ویئر میں محفوظ نہیں کرنا۔ صرف آفیشل Authorization استعمال کرنا ہے۔ 
+developers.secure.facebook.com+1
+6۔ مجھے آپ سے صرف ایک بات معلوم کرنی ہے
+آپ کے BKTA کے سوشل میڈیا اکاؤنٹس کس نوعیت کے ہیں؟
+1. Instagram
+Business / Creator Account
+Personal Account
+معلوم نہیں
+2. Facebook
+Facebook Business Page
+Personal Profile
+دونوں
+3. TikTok
+Business Account
+Creator / Personal Account
+معلوم نہیں
+4. آپ سافٹ ویئر میں کیا چاہتے ہیں؟
+مکمل Analytics + AI Suggestions + Lead Generation
+صرف Analytics اور Reports
+Analytics + پوسٹنگ + سوشل میڈیا مینجمنٹ
+تفصیلات جمع کریں
+اس کے بعد ہم تینوں اکاؤنٹس کو BKTA کے ایک ہی Social Media Control Center میں لانے کی حتمی Developer Specification تیار کر سکتے ہیں۔
+سوشل میڈیا اکاؤنٹس سے رپورٹس آ جائیں تو TikTok Ads مینجمنٹ مفید ہو سکتی ہے۔
+Ad
+Ad options
+Learn more
+BKTA Social Media Integration کے لیے میری تفصیلات: Instagram: professional، Facebook: page، TikTok: business، مطلوبہ سسٹم: all۔ اب ان کے مطابق مکمل Developer Requirements تیار کریں۔
+BKTA Social Media Integration & AI Growth Intelligence
+Developer Requirements – Approved Scope
+Instagram + Facebook + TikTok
+یہ دستاویز آپ کے موجودہ Bushra Khan Talent Agency (BKTA) سافٹ ویئر کے Admin Panel میں تینوں سوشل میڈیا پلیٹ فارمز کو مربوط کرنے کے لیے تیار کی گئی ہے۔
+منتخب اکاؤنٹس:
+•	Instagram: Professional Account
+•	Facebook: Business Page
+•	TikTok: Business Account
+مطلوبہ سسٹم: مکمل Analytics + AI Suggestions + Lead Generation + Social Media Management
+اس ماڈیول کا بنیادی مقصد یہ ہے کہ BKTA کے تینوں سوشل میڈیا اکاؤنٹس کا ڈیٹا ایک جگہ جمع ہو، اس کا تجزیہ ہو اور سسٹم خود کاروبار کی گروتھ اور آمدنی بڑھانے کے لیے قابلِ عمل تجاویز دے۔
+1۔ Main Module Structure
+Admin Panel میں نیا مین مینو شامل کیا جائے:
+BKTA SOCIAL MEDIA CENTER
+Social Media Overview
+Connected Accounts
+Performance Analytics
+Audience Intelligence
+Content Performance
+Campaign & Lead Tracking
+Social Inbox
+Content Planner
+AI Growth Advisor
+Social Revenue Tracking
+Reports & Exports
+Integration Settings
+2۔ Connected Accounts — اکاؤنٹس کنیکٹ کرنے کا نظام
+Admin Panel میں تین الگ Connection Cards ہوں۔
+File:Instagram icon.png - Wikimedia Commons
+Instagram Professional
+Business / Creator API Integration
+Pending Connection
+Promo
+Facebook Business Page
+Meta Graph API
+Pending Connection
+Tiktok icon images libres de droit, photos de Tiktok icon | DepositPhotos
+TikTok Business
+TikTok Business API / Approved Scopes
+Pending Connection
+Developer Requirements
+•	OAuth 2.0 Authorization استعمال کیا جائے جہاں متعلقہ API فراہم کرے۔
+•	ہر پلیٹ فارم پر اکاؤنٹ مالک خود اجازت دے۔
+•	Facebook Page اور Instagram Professional Account کے درمیان مطلوبہ Meta permissions چیک ہوں۔
+•	TikTok Business Account کے لیے متعلقہ Business API access اور approval حاصل کیا جائے۔
+•	Access Tokens محفوظ طریقے سے encrypted حالت میں رکھے جائیں۔
+•	Token Expiry، Refresh اور Reconnection کا نظام ہو۔
+•	Disconnect Account کا آپشن ہو۔
+•	ایک سے زیادہ اکاؤنٹس مستقبل میں شامل کرنے کی گنجائش ہو۔
+اہم: صرف اکاؤنٹ کا URL دینے سے Private Analytics نہیں ملیں گی۔ URL کو شناخت کے لیے استعمال کیا جا سکتا ہے، لیکن اصل ڈیٹا Authorized API Connection سے آئے گا۔
+3۔ Platform-wise Data Collection Requirements
+یہ حصہ Developer کے لیے سب سے اہم ہے۔ ہر پلیٹ فارم سے صرف وہی Metrics حاصل کیے جائیں جو متعلقہ API واقعی فراہم کرتی ہو۔
+A. Instagram Analytics
+Metric	تفصیل
+Followers	موجودہ فالوورز
+Follower Growth	نئے اور ختم ہونے والے فالوورز، جہاں دستیاب ہوں
+Reach	کتنے منفرد اکاؤنٹس تک مواد پہنچا
+Impressions / Views	مواد کتنی مرتبہ دیکھا گیا
+Engagement	Likes، Comments، Shares، Saves
+Reels Performance	ہر Reel کی کارکردگی
+Audience Insights	دستیاب عمر، جنس، ممالک اور شہر
+Profile Activity	دستیاب Profile Actions
+Content Ranking	بہترین کارکردگی والی پوسٹس
+Developer کو Instagram Professional Account کے Insights Endpoints استعمال کرنے ہیں۔ 
+developers.secure.facebook.com+2
+B. Facebook Page Analytics
+•	Total Followers اور Growth
+•	Page Reach
+•	Page Engagement
+•	Post-wise Performance
+•	Video Views
+•	Reels Performance
+•	Page Visits
+•	Audience Demographics
+•	Paid vs Organic Performance
+•	Ad Campaign Results
+Meta کے Insights APIs اور Marketing API کے ذریعے Page اور اشتہارات کی کارکردگی حاصل کی جائے۔ 
+Insights APIs from Meta+2
+C. TikTok Business Analytics
+•	Followers
+•	Follower Growth
+•	Video Views
+•	Likes
+•	Comments
+•	Shares
+•	Video Engagement
+•	Top Performing Videos
+•	Audience Insights جہاں دستیاب ہوں
+•	Video Publishing Performance
+•	Account-level Insights
+TikTok Business Accounts API کے لیے Accounts API Access Application اور متعلقہ Scope Approval کی ضرورت ہو سکتی ہے۔ Developer کو پہلے سے API Access کی دستیابی چیک کرنی ہوگی۔ 
+TikTok API for Business
+4۔ Unified Analytics Dashboard
+تینوں پلیٹ فارمز کے اعداد و شمار ایک ہی ڈیش بورڈ میں دکھائے جائیں۔
+ضروری Filters:
+•	Today
+•	Yesterday
+•	Last 7 Days
+•	Last 30 Days
+•	Last 90 Days
+•	Custom Date Range
+ضروری Visual Reports:
+1.	Followers Growth Chart
+2.	Views Comparison Chart
+3.	Engagement Comparison
+4.	Platform-wise Performance
+5.	Top 10 Posts / Reels / Videos
+6.	Audience Location Report
+7.	Organic vs Paid Performance
+اہم Calculation Rules:
+•	تینوں پلیٹ فارمز کے Followers کا مجموعہ صرف Combined Followers Estimate کہلائے گا، کیونکہ ایک شخص کئی پلیٹ فارمز پر Follow کر سکتا ہے۔
+•	Views، Reach اور Impressions کو الگ الگ Metrics کے طور پر دکھایا جائے۔
+•	مختلف پلیٹ فارمز کے Engagement Rates کو ایک ہی فارمولے سے بلااحتیاط Compare نہ کیا جائے۔
+•	جس Metric کی API اجازت نہ دے، وہاں N/A دکھایا جائے، صفر نہیں۔
+5۔ Audience Intelligence & Karachi Targeting
+یہ ماڈیول BKTA کے لیے خصوصی طور پر تیار کیا جائے۔
+سسٹم دستیاب Audience Insights اور BKTA کے اپنے Registration Data کو ملا کر کراچی کی مارکیٹنگ رپورٹ بنائے۔
+مطلوبہ Area-wise Analysis
+•	Gulshan-e-Iqbal
+•	Gulistan-e-Johar
+•	Federal B Area
+•	North Nazimabad
+•	Nazimabad
+•	North Karachi
+•	DHA
+•	Clifton
+•	PECHS
+•	Malir
+•	Shah Faisal
+•	Korangi
+•	Landhi
+•	Saddar
+ہر علاقے کے لیے:
+Field	مطلوبہ ڈیٹا
+Visitors	ویب سائٹ وزٹرز
+Leads	موصول ہونے والی لیڈز
+Registrations	مکمل رجسٹریشن
+Paid Registrations	ادائیگی مکمل کرنے والے
+Conversion Rate	لیڈ سے رجسٹریشن کا تناسب
+Revenue	حاصل شدہ آمدنی
+Marketing Cost	اس علاقے پر خرچ
+اہم تکنیکی وضاحت: سوشل میڈیا APIs عام طور پر ہر فالوور کا انفرادی گھر یا کراچی کا محلہ نہیں بتاتیں۔ Audience کی Location اکثر Aggregate اور محدود ہوتی ہے۔ محلے کی درست کارکردگی کے لیے Registration Form میں علاقہ پوچھنا اور ویب سائٹ پر رضامندی کے ساتھ UTM Tracking استعمال کرنا ضروری ہوگا۔
+6۔ Social Media Lead Generation System
+تینوں پلیٹ فارمز سے آنے والے ممکنہ آرٹسٹس کو ایک مرکزی Lead Management System میں لایا جائے۔
+Lead Sources
+•	Instagram Profile Link
+•	Instagram DM
+•	Facebook Page Inbox
+•	Facebook Ads
+•	TikTok Profile Link
+•	TikTok Ads
+•	Website Registration
+•	WhatsApp Business
+Database Fields
+Field	تفصیل
+Lead ID	منفرد شناخت
+Name	نام
+Phone	فون نمبر
+Platform	Instagram / Facebook / TikTok
+Campaign ID	متعلقہ مہم
+Source	Organic / Paid
+City	شہر
+Area	علاقہ
+Interested In	Acting / Modeling وغیرہ
+Lead Status	موجودہ صورتحال
+Follow-up Date	اگلی رابطہ تاریخ
+Registration ID	رجسٹریشن سے تعلق
+Payment Status	ادائیگی کی صورتحال
+Lead Conversion Workflow
+Social Media Visitor
+Instagram / Facebook / TikTok
+BKTA Landing Page / WhatsApp
+New Lead Created
+Follow-up & Registration
+Conversion
+Paid Artist Registration
+Developer کو درج ذیل Tracking لازمی بنانی ہے:
+•	ہر پلیٹ فارم کا الگ UTM Source
+•	ہر Campaign کا منفرد UTM Campaign
+•	ہر Registration کا Source Attribution
+•	ہر Payment کا Registration ID سے تعلق
+•	Duplicate Leads کی شناخت
+•	First-touch اور Last-touch Attribution دونوں محفوظ کرنا
+صرف Views یا Likes سے کسی شخص کا فون نمبر یا شناخت حاصل کرنے کی کوشش نہیں ہونی چاہیے۔ Lead تب بنے گی جب وہ خود رابطہ کرے، فارم جمع کرے یا اپنی معلومات فراہم کرے۔
+7۔ Social Inbox Integration
+ایک ہی جگہ سے دستیاب سوشل میڈیا Messages دیکھنے کا انتظام ہو۔
+•	Instagram Messages
+•	Facebook Page Messages
+•	Comments
+•	TikTok Comments جہاں منظور شدہ API اجازت دے
+•	Unanswered Messages
+•	New Enquiries
+•	Message Status
+•	Assigned Staff Member
+ہر Message کے لیے Lead Create کرنے کا آپشن ہو۔
+نوٹ: تینوں پلیٹ فارمز کے Messaging APIs کی اجازتیں مختلف ہیں۔ ہر قسم کے DM یا Comment کا مکمل Unified Inbox لازمی طور پر دستیاب نہیں ہوگا۔ Developer پہلے متعلقہ API Access اور Approval کی تصدیق کرے۔
+8۔ Social Media Content Management
+Admin Panel میں Content Planner بھی ہو۔
+•	پوسٹ تیار کرنا
+•	تصویر یا ویڈیو Upload کرنا
+•	Caption لکھنا
+•	Hashtags شامل کرنا
+•	Platform Select کرنا
+•	Publishing Schedule
+•	Draft Posts
+•	Published Posts
+•	Failed Publishing Alerts
+AI سے Caption، Hashtags اور پوسٹ آئیڈیاز تیار کروائے جائیں۔
+مجاز APIs کے ذریعے Publishing کی جائے۔ جہاں کسی Format یا Feature کی اجازت نہ ہو، وہاں Manual Publishing کا طریقہ رکھا جائے۔
+9۔ AI Growth Advisor
+یہ ماڈیول روزانہ تمام دستیاب سوشل میڈیا ڈیٹا کا تجزیہ کرے۔
+AI کی تجاویز کی اقسام:
+Category	AI کا کام
+Audience	کس آڈینس میں دلچسپی بڑھ رہی ہے؟
+Content	کس موضوع پر نئی ویڈیو بنانی چاہیے؟
+Marketing	کس Campaign پر توجہ دینی چاہیے؟
+Leads	کون سی Leads ابھی Pending ہیں؟
+Revenue	کس Source سے حقیقی آمدنی آ رہی ہے؟
+Growth	اگلے ہفتے کا Growth Plan کیا ہو؟
+AI Recommendation Example
+Today's Growth Recommendation
+AI Advisor
+Instagram Reels Campaign
+گزشتہ 7 دن میں Instagram سے آنے والی Leads کی تعداد بڑھی ہے لیکن Paid Registrations کی شرح میں بہتری کی گنجائش ہے۔
+تجویز:
+•	دو نئے Acting Audition Reels تیار کریں۔
+•	دونوں کے لیے الگ Tracking Links بنائیں۔
+•	محدود بجٹ سے ٹیسٹ کریں۔
+•	7 دن بعد Cost per Paid Registration کا موازنہ کریں۔
+یہ صرف ڈیمو ہے، حقیقی کارکردگی کا دعویٰ نہیں۔
+AI ہر تجویز کے ساتھ یہ بھی دکھائے:
+•	کس ڈیٹا سے یہ نتیجہ نکالا؟
+•	کون سا Date Range استعمال ہوا؟
+•	Confidence Level کیا ہے؟
+•	متوقع فائدہ کیا ہے؟
+•	تجویز پر عمل کرنے کے بعد اصل نتیجہ کیا نکلا؟
+AI خود سے اشتہاری بجٹ خرچ نہ کرے۔ Campaign بنانا، Publish کرنا یا Budget تبدیل کرنا Admin کی منظوری سے ہو۔
+10۔ Social Media Revenue Tracking
+اس ماڈیول کو موجودہ BKTA Finance اور Payment System کے ساتھ مربوط کیا جائے۔
+ہر سوشل میڈیا پلیٹ فارم سے آنے والی آمدنی الگ دکھائی جائے۔
+Revenue Metric	تفصیل
+Instagram Revenue	Instagram سے آنے والی آمدنی
+Facebook Revenue	Facebook سے آنے والی آمدنی
+TikTok Revenue	TikTok سے آنے والی آمدنی
+Organic Revenue	بغیر Paid Ads کی آمدنی
+Paid Campaign Revenue	اشتہارات سے منسوب آمدنی
+Cost per Lead	ایک Lead حاصل کرنے کی لاگت
+Cost per Registration	ایک Paid Registration کی لاگت
+Return on Ad Spend	اشتہاری خرچ کے مقابلے میں منسوب آمدنی
+فارمولے:
+\[ CPL=\frac{Marketing\ Cost}{Leads} \]
+\[ CPA=\frac{Marketing\ Cost}{Paid\ Registrations} \]
+\[ ROAS=\frac{Attributed\ Revenue}{Ad\ Spend} \]
+یہاں Revenue صرف کامیاب اور تصدیق شدہ Payments سے شمار ہو۔ ایک ہی Registration کو متعدد پلیٹ فارمز کے نام پر دو مرتبہ شمار نہ کیا جائے۔
+11۔ Database Architecture
+Developer موجودہ BKTA Database میں درج ذیل Tables یا ان کے مساوی Database Entities بنائے۔
+Database Table	مقصد
+social_accounts	Connected Accounts
+social_tokens	Encrypted Access Tokens
+social_daily_insights	روزانہ Metrics
+social_content	Posts، Reels، Videos
+social_content_insights	Content Performance
+social_audience_insights	Aggregate Audience Data
+social_campaigns	Marketing Campaigns
+social_leads	سوشل میڈیا Leads
+social_messages	مجاز Messages
+social_attribution	Traffic اور Revenue Attribution
+social_sync_logs	API Sync History
+ai_recommendations	AI Suggestions
+social_reports	Generated Reports
+social_permissions	Integration Permissions
+ہر Table میں مناسب created_at، updated_at، Account ID اور Platform ID محفوظ ہوں۔
+اہم Backend Requirements
+•	Existing BKTA Database سے Integration
+•	Secure API Credentials
+•	Background Jobs / Queue System
+•	API Rate Limit Handling
+•	Retry Mechanism
+•	Error Logging
+•	Data Deduplication
+•	Historical Data Storage
+•	Platform-wise Data Normalization
+•	Timezone: Asia/Karachi
+12۔ Automated Data Synchronization
+میری تجویز ہے کہ Data Sync کا نظام اس طرح بنایا جائے:
+Data	Sync Frequency
+Account Overview	ہر 6 گھنٹے
+Followers	ہر 12 گھنٹے
+Post / Video Insights	ہر 6 گھنٹے
+Audience Insights	روزانہ
+Campaign Insights	ہر 6 گھنٹے
+Lead Data	Real-time جہاں ممکن ہو
+Payment Confirmation	Payment Webhook
+AI Recommendations	روزانہ
+Weekly Report	ہر پیر
+Monthly Report	ہر ماہ
+یہ مطلوبہ Scheduling ہے، API کی دستیابی اور Rate Limits کے مطابق Developer اسے Adjust کرے۔
+13۔ Reports & Export System
+ہر رپورٹ Download کرنے کے قابل ہو:
+•	PDF
+•	Excel
+•	CSV
+رپورٹس کی اقسام:
+1.	Daily Social Media Report
+2.	Weekly Growth Report
+3.	Monthly Performance Report
+4.	Platform Comparison Report
+5.	Audience Location Report
+6.	Content Performance Report
+7.	Lead Generation Report
+8.	Paid Registration Report
+9.	Marketing Expense Report
+10.	Revenue & Profit Report
+رپورٹ میں BKTA کا Logo، Business Name، Reporting Period اور Generated Date لازمی ہو۔
+14۔ Security & Privacy Requirements
+•	API Tokens صرف Backend پر محفوظ ہوں۔
+•	Database میں Tokens Encrypted ہوں۔
+•	API Credentials Frontend میں ظاہر نہ ہوں۔
+•	Admin اور Staff کے لیے Role-based Access Control ہو۔
+•	ہر Account کی Connection اور Disconnection کا Audit Log ہو۔
+•	صارفین کی معلومات صرف واضح مقصد اور مناسب رضامندی کے ساتھ جمع ہوں۔
+•	Data Deletion اور Account Disconnection کی سہولت ہو۔
+•	غیر مجاز Scraping یا Private Account Data Collection نہ ہو۔
+•	Platform API Policies کی پابندی کی جائے۔
+15۔ Admin Notifications
+Admin کو درج ذیل Alerts ملیں:
+•	New Social Media Lead
+•	New Paid Registration
+•	Unanswered Message
+•	API Connection Expired
+•	Data Sync Failed
+•	Unusual Follower Drop
+•	High Performing Post
+•	Campaign Budget Alert
+•	Weekly Report Ready
+•	AI Growth Recommendation
+Notifications Admin Dashboard پر آئیں اور اختیاری طور پر Email یا مجاز WhatsApp Notification کے ذریعے بھیجی جا سکیں۔
+16۔ Developer Acceptance Criteria
+کام مکمل ہونے پر Developer کو یہ تمام ٹیسٹ پاس کرنے ہوں گے:
+•	 Instagram Professional Account Connect ہو۔
+•	 Facebook Business Page Connect ہو۔
+•	 TikTok Business Account Connect ہو۔
+•	 تینوں کی API Permissions درست کام کریں۔
+•	 Account-wise Analytics نظر آئے۔
+•	 Combined Dashboard کام کرے۔
+•	 Historical Performance محفوظ ہو۔
+•	 Audience Insights دستیاب Metrics کے مطابق دکھائی دیں۔
+•	 Campaign Tracking درست کام کرے۔
+•	 Website Leads کی Source Tracking ہو۔
+•	 Paid Registrations کی Attribution ہو۔
+•	 AI Recommendations ڈیٹا کی بنیاد پر بنیں۔
+•	 PDF، Excel اور CSV Reports Download ہوں۔
+•	 API Errors اور Expired Tokens کے Alerts آئیں۔
+•	 Unauthorized Access ممکن نہ ہو۔
+17۔ Implementation Plan
+Phase	کام
+Phase 1	Meta Developer App، Instagram/Facebook Connection
+Phase 2	TikTok Business API Approval اور Integration
+Phase 3	Unified Dashboard اور Analytics
+Phase 4	Lead Tracking اور Revenue Attribution
+Phase 5	Social Inbox اور Content Planner
+Phase 6	AI Growth Advisor اور Automated Reports
+Phase 7	Testing، Security Audit اور Deployment
+اہم: TikTok اور Meta کی App Review، Business Verification یا Advanced Access میں وقت لگ سکتا ہے۔ ان کی منظوری کو Developer کے کنٹرول میں موجود کام سے الگ سمجھا جائے۔
+18۔ Official Developer Documentation
+Developer ان آفیشل حوالوں کو استعمال کرے:
+•	Meta Insights API Documentation
+•	Meta Marketing API
+•	Instagram Platform
+•	TikTok Business API Documentation
+•	TikTok for Developers
+19۔ حتمی Developer Handover Document
+یہ مکمل Requirements Specification ہے جسے Developer کے حوالے کیا جا سکتا ہے۔
+BKTA Social Media Integration & AI Growth Intelligence
+Complete Software Development Requirements
+Business: Bushra Khan Talent Agency (BKTA)
+Module: Social Media Control Center
+Integration Platforms: Instagram Professional, Facebook Business Page, TikTok Business
+Project Type: Integration with Existing BKTA Admin Panel
+1. Project Objective
+Develop a centralized Social Media Control Center within the existing BKTA software to integrate Instagram, Facebook and TikTok accounts through their officially authorized APIs.
+The system must collect available analytics, consolidate performance data, track leads, attribute paid registrations, monitor marketing expenditure and generate AI-powered business growth recommendations.
+2. Main Modules
+1.	Social Media Overview Dashboard
+2.	Connected Accounts Management
+3.	Instagram Analytics
+4.	Facebook Analytics
+5.	TikTok Analytics
+6.	Unified Performance Analytics
+7.	Audience Intelligence
+8.	Karachi Area-wise Lead Analysis
+9.	Social Media Campaign Tracking
+10.	Lead Generation and Management
+11.	Social Inbox
+12.	Content Planner and Publishing
+13.	AI Growth Advisor
+14.	Revenue and Marketing Intelligence
+15.	Automated Reports and Exports
+16.	API Integration Settings
+17.	Notifications and Audit Logs
+3. Account Integration
+Implement authorized OAuth-based integrations.
+Instagram:
+•	Professional Account connection.
+•	Account Insights.
+•	Media and Reels Insights.
+•	Available Audience Insights.
+•	Publishing and Comment Management where authorized.
+Facebook:
+•	Business Page connection.
+•	Page Insights.
+•	Post and Video Insights.
+•	Page Messaging where authorized.
+•	Marketing API and Ads Insights where approved.
+TikTok:
+•	Business Account connection.
+•	Accounts API access application.
+•	Account and Video Insights.
+•	Audience Analytics where available.
+•	Comment Management and Video Publishing where authorized.
+Never request or store social media account passwords.
+4. Unified Analytics
+Provide platform-wise and combined reporting for:
+•	Followers and Growth.
+•	Reach and Impressions.
+•	Views.
+•	Engagement.
+•	Likes, Comments, Shares and Saves.
+•	Top Performing Content.
+•	Audience Demographics.
+•	Available Audience Locations.
+•	Paid and Organic Performance.
+Provide Today, Yesterday, 7 Days, 30 Days, 90 Days and Custom Date Range filters.
+Do not combine incompatible metrics or double-count audiences.
+5. Audience Intelligence
+Analyze available social media audience insights together with BKTA website and registration data.
+Create Karachi area-wise reports covering:
+•	Gulshan-e-Iqbal
+•	Gulistan-e-Johar
+•	Federal B Area
+•	North Nazimabad
+•	Nazimabad
+•	North Karachi
+•	DHA
+•	Clifton
+•	PECHS
+•	Saddar
+•	Malir
+•	Shah Faisal
+•	Korangi
+•	Landhi
+Display visitors, leads, registrations, paid registrations, conversion rates, marketing costs and revenue.
+Collect the artist's area through the registration form. Never assume social platform audience location identifies a person's residential neighborhood.
+6. Lead Management
+Create a centralized CRM for social media leads.
+Required fields:
+•	Lead ID
+•	Name
+•	Contact Number
+•	Platform
+•	Campaign Source
+•	UTM Source
+•	UTM Campaign
+•	City
+•	Area
+•	Talent Category
+•	Lead Status
+•	Assigned Staff
+•	Follow-up Date
+•	Registration ID
+•	Payment Status
+Lead statuses:
+New, Contacted, Interested, Follow-up, Registered, Not Interested.
+Support duplicate detection, lead assignment and follow-up reminders.
+7. Revenue Intelligence
+Integrate the social attribution system with the existing BKTA registration and payment database.
+Track:
+•	Organic Revenue
+•	Paid Campaign Revenue
+•	Instagram-attributed Revenue
+•	Facebook-attributed Revenue
+•	TikTok-attributed Revenue
+•	Cost per Lead
+•	Cost per Paid Registration
+•	Return on Ad Spend
+Use confirmed payment records and prevent duplicate revenue attribution.
+8. AI Growth Advisor
+Create an AI-powered recommendation engine.
+The AI must:
+•	Analyze social media performance.
+•	Identify content growth opportunities.
+•	Recommend audience targeting experiments.
+•	Identify underperforming campaigns.
+•	Analyze lead-to-registration conversion.
+•	Recommend marketing budget experiments.
+•	Suggest content topics and captions.
+•	Generate daily, weekly and monthly business recommendations.
+Every recommendation must include its supporting metrics, date range, confidence level and expected outcome.
+Do not automatically spend advertising budgets or publish campaigns without administrator approval.
+9. Social Inbox and Content Planner
+Provide authorized messaging and comment management where supported by each platform API.
+Include:
+•	Content Drafts
+•	Media Upload
+•	Caption Generation
+•	Hashtag Suggestions
+•	Publishing Calendar
+•	Scheduled Publishing
+•	Publishing Status
+•	Failed Publishing Alerts
+Support manual publishing where API restrictions prevent automated publishing.
+10. Automated Synchronization
+Implement scheduled background synchronization with configurable intervals, API rate-limit handling, retries, pagination and error logging.
+Store historical analytics and synchronization timestamps.
+11. Reports
+Provide downloadable:
+•	PDF
+•	Excel
+•	CSV
+Reports must include platform performance, audience analysis, lead generation, registrations, marketing expenditure and revenue.
+12. Database Requirements
+Implement appropriate database entities for:
+•	social_accounts
+•	social_tokens
+•	social_daily_insights
+•	social_content
+•	social_content_insights
+•	social_audience_insights
+•	social_campaigns
+•	social_leads
+•	social_messages
+•	social_attribution
+•	social_sync_logs
+•	ai_recommendations
+•	social_reports
+•	social_permissions
+Integrate with existing BKTA Artist Registration, CRM and Payment modules.
+13. Security
+•	Encrypted access tokens.
+•	Secure backend API communication.
+•	Role-based permissions.
+•	Audit logging.
+•	Token expiry and reconnection.
+•	Consent-based personal data collection.
+•	Account disconnection and data deletion.
+•	Compliance with Meta and TikTok API policies.
+14. Ownership
+All source code, database structures, hosting configurations, API application credentials, analytics data and generated reports must remain under BKTA's ownership and administrative control.
+15. Acceptance Criteria
+The project will be considered complete only after:
+•	All three social accounts are successfully connected.
+•	Authorized analytics are displayed correctly.
+•	Combined reports work.
+•	Leads are attributed to their original sources.
+•	Confirmed payments are linked to registrations.
+•	AI recommendations use actual collected data.
+•	Reports export correctly.
+•	API errors and token expiry are handled.
+•	Security and permission tests pass.
+16. Delivery Requirement
+The Developer must provide:
+1.	Fully integrated software module.
+2.	Working Admin Dashboard.
+3.	Database and API documentation.
+4.	Integration credentials handover.
+5.	Testing report.
+6.	Deployment documentation.
+7.	Administrator training.
+8.	Source code and ownership handover.
+Final Requirement: This module must be integrated into the existing BKTA Admin Panel, not developed as an independent application.
+20۔ میری اضافی تجویز: بجٹ اور کام کی ترجیحات
+آپ کے پہلے سے طے شدہ سافٹ ویئر بجٹ کو مدنظر رکھتے ہوئے، میری سفارش ہے کہ پہلے بنیادی Integration اور Lead Tracking مکمل کروائیں، پھر AI اور Content Management شامل کریں۔
+ایک چیز خاص طور پر اہم ہے: AI کا اصل مقصد Followers بڑھانا نہیں بلکہ ایسے حقیقی آرٹسٹس لانا ہونا چاہیے جو BKTA کی سروس میں دلچسپی رکھتے ہوں، رجسٹریشن مکمل کریں اور کاروبار کی آمدنی میں اضافہ کریں۔
+اگلا عملی قدم یہ ہوگا کہ Developer پہلے موجودہ BKTA Software کا Database اور Backend Architecture دیکھے اور اس کے مطابق اس ماڈیول کی Implementation Estimate اور API Approval Plan دے۔
+ٹک ٹاک پر بزنس کے لیے Ads مینجمنٹ ایک متعلقہ آپشن ہو سکتا ہے۔
+
+
+
+Requirement 3
+
+CNIC (Locked — Only Super Admin can edit)
+42201-0126323-1CNIC is locked for uniqueness. Contact Super Admin (bushrakhantalentagency@gmail.com) if a correction is required.
+Acha ye jo likha araha haia text ye likha na aye, 
+CNIC is locked for uniqueness. Contact Super Admin (bushrakhantalentagency@gmail.com) if a correction is required
+Ye text hide krdo. Ye humne nahi batana k super admin ka email ye hai
+
+
+Requirement 4
+Heigh rakho Feets main abhi CM main hai, usko feets main karo 5.7 like this
+
+Requirement 5
+BEFORE YOU SIGN OUT
+Rate BKTA App & Earn +25 Points
+Share a quick star rating for the BKTA Portal & Mobile App to unlock +25 bonus profile points on your verified talent profile. This one-time prompt stops automatically once submitted.
+Thank you! +25 Bonus Profile Points credited to your BKTA account.
+Ye popup ab bar bar tung kr raha hia, itna mat dikhao ye har signout pr yar, signout pr jaisi click kr raha hon, to ye popup ajata hai, or us k bad wo close hi nahi horaha hai or agar close ho bhi raha hai to page sign out nahi ho raha, wahen stucked ho jata hai, wapas se login portal pr lee jata hai artist ko
+Ek dafa raiting submit ho jaey to phir show na ho usko bar bar.
+or ek chez or note karo, jab ek talent application ko rating de de, to phir ye rating wala option uske portal se hi hat jaey, q k jo masqsad tha wo pora ho gaya, to usko hata do wahan se. jab tk rating na de to usko rakho wahan pr
+
+Requirement 6
+Data base main data save hi nahi ho raha hai, check karo kia masla hai, abhi ek artist ne apna data feed kia save kia, pic upload ki save ki, but wo ab show hi nahi ho raha, dobara se, blank araha hai 
+Isko thek karo yar data feeding ko, proper check karo, or ab aisa kisi bhi field main nahi hona chahiye, 
+
+
+
+
+

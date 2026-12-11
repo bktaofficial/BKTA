@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BKTA" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/bkta_gold</item>
+        <item name="colorOnPrimary">@color/bkta_obsidian</item>
+        <item name="android:windowBackground">@color/bkta_obsidian</item>
+        <item name="android:statusBarColor">@color/bkta_obsidian</item>
+        <item name="android:navigationBarColor">@color/bkta_obsidian</item>
+    </style>
+
+    <style name="Theme.BKTA.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/bkta_obsidian</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.BKTA</item>
+    </style>
+</resources>

@@ -1,0 +1,261 @@
+Browser website aur PC/browser par Daily Accounts Software chalane ke liye aapko ye 4 simple steps karne honge: Alag Web App Banayein: AI Studio mein ek naya Web app project banayein aur usay bolen ke BKTA Website Showcase + Admin/Owner + Daily Accounts Software banakar aapke isi Firebase project gen-lang-client-0201463446 aur Firestore database ai-studio-android-visionfo-1c07bb85-695b-4d30-8924-4716c69315f4 se link kare (Android aur Web dono same live data share karenge). Firebase Console Mein Web App & Domain Add Karein: console.firebase.google.com par ja kar project gen-lang-client-0201463446 kholein → Project Settings mein Add Web App karein, aur Authentication → Settings → Authorized domains mein www.bktalentagency.com aur bktalentagency.com add karein (taake website par Google Sign-In kaam kare). Website Deploy & Domain Point Karein: Web app ko Firebase Hosting, Vercel, ya Netlify par deploy karein, wahan Custom Domain mein www.bktalentagency.com add karein, aur jo A record / CNAME mile wo apne domain provider ke DNS panel mein daal dein. App Links (Optional): Android app mein www.bktalentagency.com ka deep link pehle se laga diya gaya hai; jab aapki site live ho jaye to package com.aistudio.bkta.kqzmrt ka assetlinks.json website ke /.well-known/assetlinks.json par rakhne se mobile par link seedha app ke andar khul jayega. 
+
+
+Mujhe website jo chahiye wo aisi ho jaise maine attache ki hai or dosra mujhe online payment system chahiye Easypaisa or Jazzcash se, baqi kuch ek do chezen or krni hain, ek to ye k jo bhi data Talent register karey, wo filter ho, or phir jab hum casting ki taraf ayen to us main ek filter ye hona chaiye, k location, age, and skills ke hisaab se talent ko sort kiya ja sake. or working Ration is trha hona chahiye k jaise agar ek shoot pr humne 100 talent bhejna hai to us main se 30% Senior hon or 70% bilkul fresh talent. yani software automatically is ratio se bandey nikal kr dega, or phir artist apne login se, apna shooting ledger, apna payment ledger dekh sakye, issi trha raiting bhi honi chhaiye, admin panel main takey talent ko rating di ja sakey ye sab automatically mobile ap se bhi login or connected ho, or phir admin panel alag se login ho, user panel agar se login ho, staff alag se login ho raha hon, 
+reporting bhi honi chahiye, expense ki, kia aya or kia gaya, production house se jo kam mil raha uska project open hone ka way bhi ho, or kam khatam yani packup hone k bad 
+
+
+1. Executive summary
+Bushra Khan Talent Agency (BKTA) supplies actors, character artists, child artists, models and ensemble talent to Pakistan's leading drama production houses, channels and advertising agencies. Today, registration, casting calls, attendance, billing and payments are coordinated manually. As volumes grow, this creates risk: missed calls, payment disputes, unverified talent data and no visible career path for artists.
+We propose to build a single, branded Digital Talent Ecosystem that does three things at once:
+•	Runs the agency - automated registration, instant shortlisting, WhatsApp casting calls, on-set attendance, owner approval, invoicing, artist payouts and full accounts.
+•	Protects the talent - verified identities, verified casting calls, privacy of CNIC and media, guardian-controlled junior artists, confidential incident reporting and transparent, trackable payments.
+•	Grows the talent and the brand - artist tiers and ratings, portfolios and showreels, training and workshops, a public website with news, success stories and past-work journeys that bring new artists and new production houses to BKTA.
+Why this matters now
+In August and September 2026 BKTA mobilized 596 artist placements across 97 call-sheets, with a peak of 33 artists on a single call. At that scale, a system for attendance, payouts and billing stops being a convenience and becomes the way the agency stays accurate and trusted.
+First delivery - this month (December 2026)
+Artist login, the registration form and the virtual Artist ID card are delivered in December 2026. The mobile app is for artists only. Admin and Super Admin work on a web panel, and all data stays in sync between app and web (see Sections 4 and 14).
+2. Understanding BKTA - where you are today
+From your Corporate and Production Profile and your Website and Software Requirements document:
+Item	What we understood
+Business	Karachi-based talent sourcing, casting coordination and artist management since 2022. Registered and recognised NTN No. K642021-6. Proprietor: Bushra Khan.
+Services	Drama and digital series casting; character and speaking roles (Talky); background, continuity and ensemble supply (Mute); TVC and commercial modelling; on-set coordination and call-time management.
+Clients served	BJ Production, Big Bang Entertainment, Six Sigma Plus, MD Productions, Green TV Entertainment, TNI Production, iDream Entertainment, 7th Sky Entertainment, Master Mind / Usmani Studio and Digital Units.
+Capacity (Aug-Sep 2026)	46 call-sheets in August (191 artists) and 51 in September (405 artists). 97 call-sheets and 596 placements in 60 days. Peak single-day mobilisation: 33 artists.
+Current workflow	Brief intake, shortlisting and confirmation, on-set mobilisation with attendance logging, then post-shoot reconciliation and invoicing.
+Revenue streams	Casting commission (production-house rate minus artist rate), PKR 1,000 registration fee, audition and photoshoot charges, PKR 300 per ID/certificate download.
+Notes on the cover page	Domain: bktalentagency.com; logo; keyword research for SEO and content. All three are included in our plan. 
+Page 2
+3. Goals of the platform
+Goal	How we measure it
+Faster casting	Brief to WhatsApp casting call in minutes instead of hours; shortlisting by filter, not by memory or spreadsheets.
+Zero attendance and payment disputes	Every shoot has an AD-verified attendance log, a locked rate and a payout trail with receipts.
+Artist trust	Artists can see their own history, rating and exact balance. Fake casting calls can be verified in one scan.
+New revenue	Registrations, certificates, workshops, featured profiles and training programmes are collected online automatically.
+Brand authority	A public website that ranks for Pakistan casting and talent-agency searches and proves track record to production houses.
+Owner control	One dashboard for revenue, payouts, receivables, expenses and net profit, filterable by date, month and project.
+4. Solution overview and user roles
+4.1 Platform components
+Component	Users	Purpose
+Public website (Urdu + English)	Visitors, artists, 	Brand, services, news, past work, open casting calls, artist registration and payment
+Artist mobile app (Android and iOS) - the only app	Registered artists (and guardians)	Digital ID, audition status, casting offers, project chat, work history, ledger, certificates, growth tools. Same features also on the artist web dashboard
+Admin and Super Admin panel (web only)	Owner, admin, casting managers, accounts staff	Auto-filtering, casting broadcast, project rooms, approvals, finance, reports, CMS. No separate app
+Production-house portal (web, optional phase)	Production houses	Post requirements, view shortlists, approve call-sheets, view bills and pay
+Associate Director / coordinator view (web, mobile-friendly)	ADs, field coordinators	Opens in the phone browser: mark artist reached / attendance OK by scanning digital ID Card QR Code of Talent / artist, add notes. No app to install
+Finance and accounts engine	Owner, accounts	Commission, payouts, receivables, payables, expenses, bank and wallet balances, P&L
+One backend, one database. The artist app, the artist web dashboard and every web panel read and write the same data, so a change made by an admin (for example verification or a payout) appears on the artist's phone immediately, and an artist's response to a casting call appears on the admin dashboard in real time. 
+Page 3
+System Architecture Overview:
+•	WEB PANEL (browser only):
+o	Super Admin / Owner
+o	Admin + Casting Managers
+o	Accounts Manager
+o	AD/Coordinators
+o	Production Houses
+•	ARTIST APP (Android + iOS - users only) & ARTIST WEB DASHBOARD (same login, same data):
+o	Syncs with BKTA SECURE BACKEND + DATABASE (Real-time data sync, Roles, audit log, backups)
+o	Connected to: WhatsApp API | Email | JazzCash / Easypaisa
+4.2 User roles and permissions
+Role	Access
+Super Admin / Owner	Everything; final project closure approval; finance reports; user and role management; audit log
+Casting Manager	Create casting requirements, review auto-filtered list, dispatch casting requests, manage project rooms
+Accounts Manager	Rates, invoices, payouts, expenses, bank and wallet ledger; no access to CNIC images
+Associate Director / Coordinator	Assigned projects only; attendance check-in; on-set chat
+Content Editor	News, gallery, success stories, past work; no access to artist or finance data
+Artist (Talent)	Own profile, ID, offers, chat, ledger and certificates only
+Guardian (for minors)	Controls the junior artist profile, consent and payouts
+Production House	Own projects, shortlists and bills only
+5. Module 1 - Artist registration, dashboard, ID and certificate
+Built exactly to your requirement document, with practical additions marked (new).
+5.1 Public artist registration form
+Area	As specified	Additions (new)
+Personal details	Full name, father/husband name, CNIC (XXXXX-XXXXXXX-X format), CNIC front and back upload (JPG/PNG/PDF), residential address, email with verification	Date of birth and nationality (shown in your mock-up); duplicate-CNIC detection; image quality check on CNIC upload
+Contact	Mobile 1 (WhatsApp, with WhatsApp checkbox), Mobile 2 (emergency / family)	WhatsApp/email OTP verification so casting calls reach a real, owned number
+Photo	High-resolution headshot upload	Guidance overlay (face-forward, plain background); automatic compression
+Talent	Actor, Actress, Junior Artist, Singer, Model, Other (multi-select)	Talky / Mute type; languages; special skills
+Experience and social	Experience, Instagram, TikTok, Facebook, YouTube links	Link format validation 
+Page 4
+Area	As specified	Additions (new)
+Physical attributes	Age, gender, height, weight, complexion	Eye colour, build, hair, city and postal code (shown In your mock-up) - all used by the auto-filter
+Junior/child artists	—	Guardian registration path: guardian CNIC, child B-Form, guardian consent. See Section 8
+Progress	Next button to payment	Multi-step progress bar and save-and-continue-later
+5.2 Payment gateway and auto-receipt
+•	PKR 1,000 registration fee via JazzCash and Easypaisa (your mock-up also shows card payments - included if the gateway supports it).
+•	Auto-generated PDF/on-screen receipt with transaction ID, date, amount and your mandatory disclaimer in English and Urdu: the fee is a database registration charge and does not guarantee work.
+•	Payment is verified server-side (webhook) before any dashboard access is activated. Failed or pending payments never create an active artist.
+•	Receipt is automatically recorded in the finance module under New Talent Registration Fee and in the chosen wallet account.
+5.3 Talent dashboard (four core sections)
+Section	Behaviour
+1. Virtual Artist ID Card	Auto-generated unique ID (e.g. BKTA-2026-00128); photo, name, category, CNIC, mobile, address; barcode and QR linked to ID. View-only; Download/Print locked until audition verification is complete.
+2. Audition and Verification Status	Default: "Pending Office Verification and Audition" placeholder. After staff verify the artist at the office, staff upload audition date, photographs and one audition video, which become visible to the artist.
+3. Working History and Casting Tracker	Total casting offers received, accepted vs rejected, total shoots attended / completed. (new) Timeline view of each project with production house, role and date.
+4. Financial and Payment Ledger	Total work completed, total payment received, remaining balance due, in PKR. Entries sync automatically from Module 3.
+5.4 Paid download - Experience Certificate and ID
+•	Unlocks only after office verification and audition completion.
+•	Certificate dynamically includes unique ID, barcode/QR, personal details, record of successful shoots through BKTA, and official agency rating and tier.
+•	Pay-per-download: PKR 300 via JazzCash/Easypaisa before each download, collected automatically into agency revenue.
+•	(new) Public verification page: scanning the QR confirms the artist, ID and certificate are genuine - this protects artists and BKTA from forged certificates.
+•	(new) Certificate is generated only from real project data - no certificate can be issued manually without an audit entry.
+6. Module 2 - Casting, matching and project execution
+Step	What happens	Our additions (new)
+1. Casting requirement and auto-filtering	Admin/casting manager enters age bracket, gender, height, category, experience, specific attributes. Engine filters the active database instantly. Admin reviews and clicks "Done / Dispatch Casting Request".	Save requirement templates; filter by city, language, past rating and availability; exclude artists already booked that day; standby pool marker 
+Page 5
+Step	What happens	Our additions (new)
+2. Automated WhatsApp casting notification	Casting call goes via WhatsApp API to all shortlisted mobile numbers: project details, role description, tentative dates, [Accept / OK] or [Decline / Not Available].	Email copy of every call; approved message templates; delivery and read status with Resend on the admin screen
+3. Talent response and status update	Accept: status becomes Confirmed/Interested and request locks in the portal. Decline or ignore: request disappears from the artist view and the agency dashboard updates in real time.	Response deadline timer; automatic replacement suggestions when someone declines (matches your "rapid replacement readiness")
+4. Project creation and secure in-app chat	Accepted talents get an active project room. Built-in direct chat between agency/production coordinator and confirmed artist for locations, timings, script guidelines and wardrobe.	Shared location pin, call-time reminders (night before and morning of), attachment of call-sheet PDF, masked numbers so artists and production staff never need to exchange private phone numbers
+5. On-set arrival and AD attendance	AD (staff/production role) verifies the artist and clicks "Mark Reached / Attendance OK" from the mobile-friendly web dashboard (opens in the phone browser). Updates the artist's working history and the central attendance log in real time.	Optional geo-stamp and time-stamp; late/absent flags; AD can add notes and per-artist performance rating (feeds tier system)
+6. Pack-up and project closure approval	Pack-up moves project to Pending Closure. Super Admin / Owner gives final approval; status becomes Completed / Closed and ledger entries are finalised.	Closure checklist (attendance complete, rates locked, no open disputes); owner can approve from phone
+The WhatsApp journey follows the diagram in your requirement document (pages 6-7): Production Coordinator, Casting Workspace, Filtering and Shortlisting, WhatsApp API calls, Accept/Decline, Project Room, AD Attendance, Pack-Up, Owner Approval.
+7. Module 3 - Finance, budgeting and accounts
+Feature	What it does
+1. Project budgeting and commission engine	On owner approval of closure, cast list, attendance and shoot details transfer automatically to Accounts. Two rates per talent or role: Production House Rate (receivable, e.g. PKR 3,000) and Artist Payout Rate (payable, e.g. PKR 2,500). System calculates agency commission automatically (e.g. PKR 500 per talent) and syncs the artist amount to the talent ledger as "Earned / Pending Payout".
+2. Flexible artist payout	"Pay All Cast" for every artist with AD-confirmed attendance, or "Pay Individual" per artist. Payment mode (JazzCash, Easypaisa, Bank Transfer, Cash), transaction reference number and receipt upload. Artist ledger updates the moment payment is recorded. (new) Optional bulk payout export file for bank/wallet bulk-payment tools.
+3. Accounts receivable	Auto-invoice per project (total cast x production house rate). Pending Bills Tracker per production house: total billed, received, pending/overdue, project-wise and date-wise. (new) Automatic payment reminders to production houses by emailWhatsApp/.
+4. Accounts payable	Master Payable Sheet of what is owed to each artist. Individual Artist Ledger (project, shoot date, payable, paid, balance) exportable to PDF/Excel.
+5. Multi-stream revenue tracker	Auto-recorded inflows: casting commission, PKR 1,000 registration fees, audition and photoshoot charges (with receipt), PKR 300 ID/certificate downloads. (new) Workshop, featured-profile and training revenue categories.
+6. Expense management	Daily and project-based expenses: office rent, staff salaries, utilities, marketing/ads, on-set conveyance/food, studio equipment, miscellaneous; voucher/bill image upload on every entry.
+7. Bank accounts and cashbook	Live balance of Meezan Bank, HBL, other banks, JazzCash Merchant, Easypaisa Merchant and Petty Cash on one screen. Every inflow/outflow records which account it moved through so closing balances stay accurate. 
+Page 6
+Feature	What it does
+8. Financial reporting dashboard	Owner screen: total revenue, artist payouts (paid vs pending), production-house receivables (collected vs pending), total expenses, net profit/loss by date, month and project, with PDF/Excel download.
+Accounting note
+The system keeps management accounts for running the agency. It does not replace your tax filing. We recommend your accountant reviews the report formats once, and we can add FBR-friendly exports (sales summary, expense summary) on request.
+8. Talent protection and safety (new)
+Many new artists are young, many are women, and many have been approached by fake agents. A platform that visibly protects them becomes BKTA's strongest selling point. We recommend the following protections.
+Protection	How it works
+Verified identity	CNIC and OTP-verified mobile; duplicate-account detection; staff verification at the office before ID and certificate unlock.
+Public ID and certificate verification	QR on every ID and certificate opens a BKTA page confirming the artist is genuine and active stops impersonation and fake "BKTA artists".
+Verified casting calls	Every casting call is created inside the system by BKTA staff and shows a "Verified BKTA Casting" label with project code. Artists are told in-app: BKTA never asks artists for money to get a role, and any such request should be reported.
+Production-house vetting	Production houses are onboarded with business details and a reliability score. Late-paying or abusive productions can be flagged and removed from the dispatch list.
+CNIC and personal data protection	CNIC images stored encrypted, visible only to authorised roles, masked on screen (XXXXX-XXXXXXX-1); every view logged. Downloads restricted. Artists can request correction or deletion of their data.
+Masked contact and in-app chat	Production staff and artists communicate through the project chat; numbers are not exposed. Chat history is retained for dispute resolution.
+Photo and video consent	Artists choose what is public. Showreels and photos shared with productions carry a BKTA watermark. Audition video is visible only to the artist and authorised staff.
+Junior artist safeguards	Guardian account is mandatory under 18; guardian approves every offer, receives all notifications, and is the payee. Guardian contact is the only contact shown to production staff.
+Safety on set	SOS / "I need help" button in the artist app alerts the owner and coordinator with location; confidential incident and harassment report form that goes only to the owner; blacklist workflow for unsafe locations or individuals.
+Payment transparency	Locked agreed rate shown to the artist before accepting; payout receipt and balance visible in the ledger; dispute button on any ledger line; owner-approved closure prevents silent changes.
+Secure login	OTP login, optional PIN/biometric in the app, session timeout, device list.
+Audit and backup	Audit trail on rate changes, payouts, certificate issuance and role changes; automated daily backups with restore testing.
+Legal wording for terms, privacy policy, guardian consent and the no-guarantee disclaimer should be reviewed by your lawyer. We will provide drafts you can send to them.
+9. Talent growth engine (new)
+The more artists grow, the more valuable the database becomes to production houses. These features turn BKTA from a registry into a career platform. 
+Page 7
+Feature	Value to artist	Value to BKTA
+Profile strength meter	Shows what to add (more photos, showreel, skills) to get shortlisted more often	Better data quality for the auto-filter
+Tiers and rating	Transparent tiers (for example Rising, Established, Featured, Star) based on AD ratings, punctuality, completed shoots and attendance. Rules are published so artists know how to climb.	Fair basis for the "Official Agency Rating and Tier" on the certificate; premium roles go to proven talent
+Portfolio and showreel	Multiple photos, audition clips and past-role clips in one profile	Faster, stronger shortlists sent to productions
+Availability calendar	Artist marks available/busy dates; auto-filter respects it	Fewer declines and last-minute replacements
+Training and workshops	Acting, camera, voice, Urdu diction and modelling workshops; online booking and payment; certificate of completion	New revenue; better-prepared talent
+Skills and languages	Add skills (riding, martial arts, singing, dialects)	Wins niche casting briefs
+Work journey timeline	Visual timeline: first audition, first shoot, milestones and projects (like a career story)	Shareable proof of experience; marketing content
+Earnings insights	Monthly earnings, pending payouts, best months	Encourages repeat participation
+Spotlight and badges	Artist of the Month, Punctual Star, Most Reliable; featured on website and social media (with consent)	Motivation and free marketing
+Referral programme	Artists invite other verified talent and earn a reward or credit	Low-cost growth of the database
+Opportunity matching	Suggests upcoming calls that fit the artist's profile and next tier	Higher acceptance rate
+10. News, content, past work and journeys - public website (new)
+The public website is both the registration front door and BKTA's credibility engine. Content is managed by BKTA staff through a simple CMS in Urdu and English, without any developer involvement.
+10.1 Site map
+Page	Content
+Home	Hero message, live counters (artists registered, shoots completed), featured news, featured artists, clients strip, call-to-action: Register as Artist / Hire Talent
+About BKTA	Story since 2022, proprietor message, registration number, mission, team, office and map
+Services	Drama and digital series casting; Talky and Mute talent; TVC and modelling; on-set coordination; each with a short explanation and an enquiry button
+Past Work and Production Partners	Client logos and drama/serial titles served (from your profile), talent categories supplied per client, and project case studies (with client permission)
+Track Record / Numbers	Verified statistics such as 97 call-sheets and 596 placements in Aug-Sep 2026, updated automatically from the system
+Artist Journeys and Success Stories	Stories of artists who started with BKTA: first audition, first shoot, growth. Photo, quote, timeline. Only with written consent
+News and Updates	Agency announcements, new productions, open casting calls, industry news, event coverage
+Blog/Casting Tips	How to prepare for an audition, how to avoid casting scams, photo tips, what production houses look for - Urdu and English; written for SEO 
+Page 8
+Page	Content
+Gallery and Video	Behind-the-scenes, workshop and audition photos and videos
+Open Casting Calls	Public calls that do not need dispatch (with Apply button leading to registration)
+Register as Artist	Registration form and payment (Module 1)
+Hire Talent	Production-house enquiry form with brief; goes straight into the Casting Workspace as a lead
+Verify ID / Certificate	Public QR/ID lookup
+FAQ and Safety Centre	Registration fee explained, what BKTA does and does not guarantee, how to report a fake agent
+Testimonials	Production-house and artist quotes
+Contact	Phone, WhatsApp click-to-chat, email, map, enquiry form
+Legal	Terms, Privacy Policy, Refund and Fee Policy, Guardian Consent policy
+10.2 Past work and journeys
+•	Past Work library: every closed project can be published (with client consent) as a card: serial/commercial name, production house, number of artists supplied, talent types, month. Builds a visible, searchable portfolio.
+•	Journeys: artist journey stories and agency milestones (founded 2022, first 100 artists, first 1,000 placements, new clients) displayed as a timeline on the website.
+•	Monthly impact report: auto-generated shoots, placements and artists registered - ready to share with production houses and on social media.
+10.3 SEO, domain and brand (from your cover-page notes)
+•	Domain: bktalentagency.com registered and configured (purchased by BKTA; we configure and connect it).
+•	Logo: clean vector version of your existing logo, plus favicon, app icon, social media profile and cover images, and the ID and certificate templates.
+•	Keyword research and content plan: Urdu and English keywords such as talent agency Karachi, casting agency Pakistan, join drama as an actor, extras and background artists Karachi, child artists for drama. Output: keyword list, page-by-page keyword map and a 3-month content calendar.
+•	Technical SEO: fast loading, mobile-first, schema markup, sitemap, Google Business Profile setup, Search Console and Analytics.
+•	Social integration: share buttons and auto-posting of news to Facebook and Instagram.
+11. Notifications and alerts (email + WhatsApp)
+Every alert is sent by email and WhatsApp to the right person (artist, guardian, production house, staff, owner). Each message is stored in the database with its delivery status and can be re-sent.
+Alert type	Sent to	Examples
+Account and security	Artist, guardian	OTP, registration confirmation, password reset
+Payment	Artist, production house	Registration and certificate receipts, payout released with reference, invoice and overdue reminders
+Verification	Artist	Audition scheduled, artist verified, ID card unlocked
+Casting	Shortlisted artists	Casting call with Accept / Decline, replacement call
+Reminder	Confirmed artists	Night-before and call-time reminders, location pin
+Project	Artists, owner	Project room created, attendance marked, pending closure, closed
+Owner and safety	Owner, admin	SOS, Incident report, project awaiting approval, failed-delivery summary 
+Page 9
+Alert type	Sent to	Examples
+Announcement	Selected group or all	News, workshops, open casting calls
+Delivery log and status
+Every sent message is saved with: recipient, alert type, channel (email or WhatsApp), message and template, sent time, and linked record (project, payment, artist). Status is tracked as Queued, Sent, Delivered, Read or Failed, with the failure reason (wrong number, not on WhatsApp, email bounced). Retry count and the user who re-sent are also recorded.
+Re-send option
+•	Resend button on any message, or Resend all failed for a project or campaign.
+•	Choose email, WhatsApp or both. For casting calls: Resend to non-responders.
+•	One automatic retry before a message is marked Failed; every manual re-send is logged with user and time; limits prevent spamming.
+•	Admin can filter the log by alert type, channel, status, date, artist or project, and edit message templates per alert type (WhatsApp templates need Meta approval). Artists see their own notification history.
+12. Technology, security and hosting
+Layer	Proposed approach
+Web and admin panel	Modern responsive web application; Urdu (right-to-left) and English throughout
+Artist mobile app	Artist app only, one codebase for Android and iOS (Flutter or React Native); Android prioritised. Admin, Super Admin, casting, accounts, AD and production-house users work on the web panel. All data syncs in real time through the same backend
+Backend and database	Secure API with relational database (PostgreSQL); role-based access; audit logs
+Files and media	Encrypted cloud storage for CNIC, photos, videos, receipts; image and video compression; CDN for the public website
+Integrations	JazzCash and Easypaisa merchant APIs, WhatsApp Business API, email service, Google Maps, Analytics
+Security	HTTPS everywhere, encryption at rest for sensitive data, OTP login, rate limiting, input validation, penetration test before launch
+Hosting	Cloud hosting with automated daily backups and monitoring; recommended region close to Pakistan for speed
+Scalability	Designed for thousands of artists and hundreds of simultaneous casting messages
+13. Points we need to confirm with you
+While reading your documents we noticed items to settle before development. None blocks the proposal; each changes a screen or a rule.
+#	Item	Why it matters / our suggestion
+1	Registration disclaimer and refund policy	Requirement page 2 says the PKR 1,000 is a database fee that does not guarantee work. The payment mock-up (page 4) says payments are non-refundable with a 2.5% processing fee. Please confirm one policy so the receipt, website FAQ and gateway terms all match.
+2	Placeholder text in the mock-up	The mock-up payment page contains "NTN: [Fictional NTN]" and a finance email at bkta.com. These must be replaced with real details before launch. 
+Page 10
+#	Item	Why it matters / our suggestion
+3	Owner name	Company profile names the proprietor as Bushra Khan; the finance flow and certificate mock-up show Bushra Tanveer as owner/director. Which name and signature should appear on certificates and approvals?
+4	One-time or annual registration	The mock-up shows "Annual Artist Registration" and "Valid till 31 Dec"; the requirement describes a one-time PKR 1,000 fee. If annual, we add renewal reminders and renewal payment (extra revenue).
+5	PKR 300 on every download	As specified, each download needs a new PKR 300 payment. Artists often view this as unfair if the same document is re-downloaded unchanged. Options: keep as specified; first download paid then free re-downloads for 30 days; or pay per new version of the certificate. We build whichever you choose.
+6	Rating and tier rules	The certificate shows "Official Agency Rating and Tier". Please define who rates (AD, production, owner) and the criteria so the score is defensible.
+7	Artists under 18	Child artists do not have a CNIC. We recommend B-Form + guardian CNIC and consent (Section 8). Please confirm.
+8	Sample dates in mock-ups	Certificate and ID examples show dates in 2026-2028. We assume these are sample values only; real documents will use real project dates.
+9	Payment gateway readiness	JazzCash and Easypaisa merchant accounts require business documents and approval time. Please confirm which accounts exist and who is the signatory. (The profile says bank details are furnished on request.)
+10	Who pays for third-party usage	BKTA purchases the services in Section 15 directly and shares access with us. Please confirm.
+11	Content permissions	Publishing client names, logos, artist photos and stories needs written consent. We provide a simple consent form. 
+Page 11
+Deliverable	Details
+Artist login	Secure login with email OTP (WhatsApp OTP once approved); password/PIN; session security
+Registration	Full registration form as specified in Module 1: personal details, CNIC number and front/back upload, contact numbers with WhatsApp flag, photo, talent category, social links, physical attributes, guardian path for junior artists
+Virtual Artist ID card	Auto-generated unique ID (e.g. BKTA-2026-00128), artist photo and details, barcode and QR code, in BKTA branded card design. View-only on screen; download and print stay locked until audition verification (as specified)
+Artist dashboard (first version)	Profile, virtual ID card and verification status
+Admin / Super Admin web panel (first version)	Artist list with search and filters, view registration, verify artist, upload audition date, photos and video, role-based logins
+Data sync	Admin actions appear instantly on the artist's dashboard
+Dependency for the December date
+Online payment (JazzCash / Easypaisa) needs BKTA's merchant account approvals, which can take time. If they are not ready, Release 1 goes live with admin marking the registration fee as received and the receipt recorded, and the gateway is switched on in Release 2 without changing anything for artists.
+Page 12
+Milestone	Output
+M5-May 2027	Artist app on Google Play and App Store
+	
+15. Services provided by BKTA (running costs)
+The following accounts and services are bought and owned by BKTA. We help with setup, approvals and connection to the system. Usage charges are billed by each provider directly to BKTA.
+Service	Purpose	Needed for
+Domain (bktalentagency.com)	Website address and email	R1
+Cloud hosting, storage and backups	Runs the system; stores CNIC, photos, videos and receipts securely	R1
+Email service	OTP, receipts, invoices, alerts	R1
+JazzCash and Easypaisa merchant accounts	Registration and certificate payments	R2 (applications to start in December)
+WhatsApp Business API account (Meta verification)	Casting calls, reminders, alerts	Apply in December; live when approved
+Google Maps services	Shoot locations, shared location pins	R3
+Google Play developer account	Publish the Android artist app	R5
+Apple Developer Programme	Publish the iOS artist app	R5
+
+
+

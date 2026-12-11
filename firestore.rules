@@ -1,0 +1,2022 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAuthed() {
+      return request.auth != null;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isSuperAdminEmail() {
+      return isSignedIn() &&
+        request.auth.token.email == 'bushrakhantalentagency@gmail.com';
+    }
+
+    function hasAnyStaffRole(allowedRoles) {
+      return isAuthed() &&
+        exists(/databases/$(database)/documents/staff_roles/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/staff_roles/$(request.auth.uid)).data.active == true &&
+        get(/databases/$(database)/documents/staff_roles/$(request.auth.uid)).data.role in allowedRoles;
+    }
+
+    function isAdminDocRole(allowedRoles) {
+      return isAuthed() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('role', 'owner') in allowedRoles;
+    }
+
+    function isSuperAdmin() {
+      return isAuthed() && (
+        isSuperAdminEmail() ||
+        isAdminDocRole(['super_admin'])
+      );
+    }
+
+    function isOwner() {
+      return isAuthed() && (
+        isSuperAdminEmail() ||
+        isAdminDocRole(['owner', 'super_admin']) ||
+        hasAnyStaffRole(['owner'])
+      );
+    }
+
+    function isAdmin() {
+      return isOwner();
+    }
+
+    function isAgencyManager() {
+      return isAdmin() || hasAnyStaffRole(['agency_manager']);
+    }
+
+    function isReceptionist() {
+      return isSuperAdmin() || hasAnyStaffRole(['receptionist']);
+    }
+
+    function isRegistrationOfficer() {
+      return isAdmin() || hasAnyStaffRole(['registration_officer', 'casting_manager', 'agency_manager']);
+    }
+
+    function isTalentManager() {
+      return isAdmin() || hasAnyStaffRole(['talent_manager', 'ad_coordinator', 'agency_manager']);
+    }
+
+    function isSocialMedia() {
+      return isAdmin() || hasAnyStaffRole(['social_media', 'content_editor', 'agency_manager']);
+    }
+
+    function isAccountsManager() {
+      return isSuperAdmin() || hasAnyStaffRole(['accounts_manager', 'agency_manager']);
+    }
+
+    function isProductionHouse() {
+      return hasAnyStaffRole(['production_house']);
+    }
+
+    function isAgencyStaff() {
+      return isAuthed() && (
+        isSuperAdminEmail() ||
+        isAdminDocRole(['owner', 'super_admin']) ||
+        hasAnyStaffRole([
+          'owner', 'agency_manager', 'receptionist', 'registration_officer',
+          'talent_manager', 'social_media', 'casting_manager',
+          'accounts_manager', 'ad_coordinator', 'content_editor'
+        ])
+      );
+    }
+
+    function isAgencyStaffOrProduction() {
+      return isAuthed() && (
+        isSuperAdminEmail() ||
+        isAdminDocRole(['owner', 'super_admin']) ||
+        hasAnyStaffRole([
+          'owner', 'agency_manager', 'receptionist', 'registration_officer',
+          'talent_manager', 'social_media', 'production_house', 'casting_manager',
+          'accounts_manager', 'ad_coordinator', 'content_editor'
+        ])
+      );
+    }
+
+    function isPiiAuthorizedStaff() {
+      return isAdmin() || hasAnyStaffRole(['agency_manager', 'registration_officer', 'casting_manager', 'receptionist']);
+    }
+
+    function isBillingAuthorizedStaff() {
+      return isAdmin() || hasAnyStaffRole(['agency_manager', 'accounts_manager']);
+    }
+
+    function isBillingOrProduction() {
+      return isAdmin() || hasAnyStaffRole(['agency_manager', 'accounts_manager', 'production_house']);
+    }
+
+    function isGrowthOperator() {
+      return isAdmin() || hasAnyStaffRole(['agency_manager', 'social_media', 'content_editor', 'accounts_manager']);
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedStringList(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 80));
+    }
+
+    function isValidInternalRating(r) {
+      return r is map &&
+        r.keys().hasAll(['actingSkill', 'cameraConfidence', 'punctuality', 'professionalism', 'overall']) &&
+        r.keys().hasOnly(['actingSkill', 'cameraConfidence', 'punctuality', 'professionalism', 'overall', 'notes', 'ratedBy', 'ratedByRole', 'updatedAtLabel']) &&
+        r.actingSkill is number && r.actingSkill >= 1 && r.actingSkill <= 5 &&
+        r.cameraConfidence is number && r.cameraConfidence >= 1 && r.cameraConfidence <= 5 &&
+        r.punctuality is number && r.punctuality >= 1 && r.punctuality <= 5 &&
+        r.professionalism is number && r.professionalism >= 1 && r.professionalism <= 5 &&
+        r.overall is number && r.overall >= 0 && r.overall <= 5 &&
+        (!('notes' in r) || isBoundedString(r.notes, 0, 500)) &&
+        (!('ratedBy' in r) || isBoundedString(r.ratedBy, 0, 140)) &&
+        (!('ratedByRole' in r) || isBoundedString(r.ratedByRole, 0, 60)) &&
+        (!('updatedAtLabel' in r) || isBoundedString(r.updatedAtLabel, 0, 40));
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'portalRole', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'portalRole', 'artistId', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        isBoundedString(data.displayName, 1, 120) &&
+        isBoundedString(data.email, 3, 180) &&
+        data.portalRole in ['artist', 'staff', 'admin', 'production_house'] &&
+        (!('artistId' in data) || isBoundedString(data.artistId, 0, 128)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMarker(data) {
+      return data.keys().hasAll(['uid', 'email', 'label', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'label', 'role', 'createdAt']) &&
+        isValidId(data.uid) &&
+        isBoundedString(data.email, 3, 180) &&
+        isBoundedString(data.label, 1, 80) &&
+        (!('role' in data) || data.role in ['super_admin', 'owner']) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidStaffRole(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'active', 'assignedBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'organization', 'dutiesNote', 'active', 'assignedBy', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        isBoundedString(data.email, 3, 180) &&
+        isBoundedString(data.displayName, 1, 120) &&
+        data.role in ['owner', 'agency_manager', 'receptionist', 'registration_officer', 'talent_manager', 'social_media', 'production_house', 'casting_manager', 'accounts_manager', 'ad_coordinator', 'content_editor'] &&
+        (!('organization' in data) || isBoundedString(data.organization, 0, 120)) &&
+        (!('dutiesNote' in data) || isBoundedString(data.dutiesNote, 0, 500)) &&
+        data.active is bool &&
+        isValidId(data.assignedBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidArtist(data) {
+      return data.keys().hasAll([
+          'uid', 'artistCode', 'fullName', 'city', 'age', 'gender', 'categories',
+          'dialogueType', 'experienceTier', 'growthTier', 'skills', 'languages',
+          'rating', 'shootsCompleted', 'verificationStatus', 'registrationFeeStatus',
+          'isMinor', 'available', 'totalEarned', 'totalPaid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'artistCode', 'fullName', 'city', 'area', 'age', 'gender', 'heightCm', 'heightFeet', 'weightKg',
+          'complexion', 'eyeColor', 'build', 'hair', 'categories', 'dialogueType',
+          'experienceTier', 'growthTier', 'experienceYears', 'skills', 'performanceTags', 'languages',
+          'rating', 'ratingCount', 'internalRating', 'shootsCompleted', 'offersReceived', 'offersAccepted',
+          'verificationStatus', 'registrationFeeStatus', 'registrationFeeAmount',
+          'paymentMethod', 'discountAppliedPkr', 'discountApprovedBy', 'discountReason',
+          'referredByCode', 'referredByUid', 'referralRewardPaid', 'referralEarningsPkr', 'referredCount',
+          'auditionDate', 'auditionNotes', 'photoUrl', 'isMinor',
+          'available', 'totalEarned', 'totalPaid', 'socialInstagram', 'socialTiktok',
+          'socialFacebook', 'socialYoutube', 'bio', 'appRated', 'appRatingScore', 'appRatingPoints',
+          'utmSource', 'utmCampaign', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        isBoundedString(data.artistCode, 5, 32) &&
+        data.artistCode.matches('^BKTA-[0-9]{4}-[0-9]{5}$') &&
+        isBoundedString(data.fullName, 2, 120) &&
+        isBoundedString(data.city, 2, 80) &&
+        (!('area' in data) || isBoundedString(data.area, 0, 80)) &&
+        data.age is number && data.age >= 1 && data.age <= 100 &&
+        data.gender in ['Male', 'Female', 'Other'] &&
+        (!('heightCm' in data) || (data.heightCm is number && data.heightCm >= 40 && data.heightCm <= 250)) &&
+        (!('heightFeet' in data) || isBoundedString(data.heightFeet, 1, 16) || (data.heightFeet is number && data.heightFeet >= 1 && data.heightFeet <= 9)) &&
+        (!('weightKg' in data) || (data.weightKg is number && data.weightKg >= 5 && data.weightKg <= 250)) &&
+        (!('complexion' in data) || isBoundedString(data.complexion, 0, 60)) &&
+        (!('eyeColor' in data) || isBoundedString(data.eyeColor, 0, 40)) &&
+        (!('build' in data) || isBoundedString(data.build, 0, 40)) &&
+        (!('hair' in data) || isBoundedString(data.hair, 0, 40)) &&
+        isBoundedStringList(data.categories, 10) &&
+        data.dialogueType in ['Talky', 'Mute', 'Both'] &&
+        data.experienceTier in ['Fresh', 'Senior'] &&
+        data.growthTier in ['Rising', 'Established', 'Featured', 'Star'] &&
+        (!('experienceYears' in data) || (data.experienceYears is number && data.experienceYears >= 0 && data.experienceYears <= 80)) &&
+        isBoundedStringList(data.skills, 20) &&
+        (!('performanceTags' in data) || isBoundedStringList(data.performanceTags, 20)) &&
+        isBoundedStringList(data.languages, 15) &&
+        data.rating is number && data.rating >= 0 && data.rating <= 5 &&
+        (!('ratingCount' in data) || (data.ratingCount is number && data.ratingCount >= 0)) &&
+        (!('internalRating' in data) || isValidInternalRating(data.internalRating)) &&
+        data.shootsCompleted is number && data.shootsCompleted >= 0 &&
+        (!('offersReceived' in data) || (data.offersReceived is number && data.offersReceived >= 0)) &&
+        (!('offersAccepted' in data) || (data.offersAccepted is number && data.offersAccepted >= 0)) &&
+        data.verificationStatus in ['pending_payment', 'pending_office_verification', 'verified', 'rejected'] &&
+        data.registrationFeeStatus in ['unpaid', 'pending_confirmation', 'paid'] &&
+        (!('registrationFeeAmount' in data) || (data.registrationFeeAmount is number && data.registrationFeeAmount >= 0)) &&
+        (!('paymentMethod' in data) || data.paymentMethod in ['JazzCash', 'Easypaisa', 'Bank', 'Cash', 'Pending']) &&
+        (!('discountAppliedPkr' in data) || (data.discountAppliedPkr is number && data.discountAppliedPkr >= 0)) &&
+        (!('discountApprovedBy' in data) || isBoundedString(data.discountApprovedBy, 0, 120)) &&
+        (!('discountReason' in data) || isBoundedString(data.discountReason, 0, 200)) &&
+        (!('referredByCode' in data) || isBoundedString(data.referredByCode, 0, 32)) &&
+        (!('referredByUid' in data) || isBoundedString(data.referredByUid, 0, 128)) &&
+        (!('referralRewardPaid' in data) || data.referralRewardPaid is bool) &&
+        (!('referralEarningsPkr' in data) || (data.referralEarningsPkr is number && data.referralEarningsPkr >= 0)) &&
+        (!('referredCount' in data) || (data.referredCount is number && data.referredCount >= 0)) &&
+        (!('auditionDate' in data) || isBoundedString(data.auditionDate, 0, 40)) &&
+        (!('auditionNotes' in data) || isBoundedString(data.auditionNotes, 0, 500)) &&
+        (!('photoUrl' in data) || isBoundedString(data.photoUrl, 0, 120000)) &&
+        data.isMinor is bool &&
+        data.available is bool &&
+        data.totalEarned is number && data.totalEarned >= 0 &&
+        data.totalPaid is number && data.totalPaid >= 0 &&
+        (!('socialInstagram' in data) || isBoundedString(data.socialInstagram, 0, 200)) &&
+        (!('socialTiktok' in data) || isBoundedString(data.socialTiktok, 0, 200)) &&
+        (!('socialFacebook' in data) || isBoundedString(data.socialFacebook, 0, 200)) &&
+        (!('socialYoutube' in data) || isBoundedString(data.socialYoutube, 0, 200)) &&
+        (!('bio' in data) || isBoundedString(data.bio, 0, 1000)) &&
+        (!('appRated' in data) || data.appRated is bool) &&
+        (!('appRatingScore' in data) || (data.appRatingScore is number && data.appRatingScore >= 1 && data.appRatingScore <= 5)) &&
+        (!('appRatingPoints' in data) || (data.appRatingPoints is number && data.appRatingPoints >= 0 && data.appRatingPoints <= 100)) &&
+        (!('utmSource' in data) || isBoundedString(data.utmSource, 0, 80)) &&
+        (!('utmCampaign' in data) || isBoundedString(data.utmCampaign, 0, 120)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidArtistPII(data) {
+      return data.keys().hasAll(['uid', 'fatherOrHusbandName', 'email', 'mobile1', 'mobile1Whatsapp', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'uid', 'fatherOrHusbandName', 'dob', 'nationality', 'cnic', 'maskedCnic',
+          'residentialAddress', 'postalCode', 'email', 'mobile1', 'mobile1Whatsapp',
+          'mobile2', 'guardianName', 'guardianCnic', 'childBForm', 'guardianConsent',
+          'cnicFrontUploaded', 'cnicBackUploaded', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        isBoundedString(data.fatherOrHusbandName, 2, 120) &&
+        (!('dob' in data) || isBoundedString(data.dob, 0, 30)) &&
+        (!('nationality' in data) || isBoundedString(data.nationality, 0, 60)) &&
+        (!('cnic' in data) || isBoundedString(data.cnic, 0, 20)) &&
+        (!('maskedCnic' in data) || isBoundedString(data.maskedCnic, 0, 20)) &&
+        (!('residentialAddress' in data) || isBoundedString(data.residentialAddress, 0, 300)) &&
+        (!('postalCode' in data) || isBoundedString(data.postalCode, 0, 20)) &&
+        isBoundedString(data.email, 3, 180) &&
+        isBoundedString(data.mobile1, 7, 24) &&
+        data.mobile1Whatsapp is bool &&
+        (!('mobile2' in data) || isBoundedString(data.mobile2, 0, 24)) &&
+        (!('guardianName' in data) || isBoundedString(data.guardianName, 0, 120)) &&
+        (!('guardianCnic' in data) || isBoundedString(data.guardianCnic, 0, 20)) &&
+        (!('childBForm' in data) || isBoundedString(data.childBForm, 0, 30)) &&
+        (!('guardianConsent' in data) || data.guardianConsent is bool) &&
+        (!('cnicFrontUploaded' in data) || data.cnicFrontUploaded is bool) &&
+        (!('cnicBackUploaded' in data) || data.cnicBackUploaded is bool) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicVerification(data) {
+      return data.keys().hasAll([
+          'uid', 'artistId', 'artistCode', 'fullName', 'experienceTier',
+          'growthTier', 'rating', 'shootsCompleted', 'verificationStatus',
+          'certificateIssued', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'artistId', 'artistCode', 'fullName', 'city', 'categories',
+          'performanceTags', 'photoUrl', 'experienceTier', 'growthTier', 'rating', 'shootsCompleted',
+          'verificationStatus', 'certificateIssued', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        isValidId(data.artistId) &&
+        isBoundedString(data.artistCode, 5, 32) &&
+        data.artistCode.matches('^BKTA-[0-9]{4}-[0-9]{5}$') &&
+        isBoundedString(data.fullName, 2, 120) &&
+        (!('city' in data) || isBoundedString(data.city, 0, 80)) &&
+        (!('categories' in data) || isBoundedStringList(data.categories, 10)) &&
+        (!('performanceTags' in data) || isBoundedStringList(data.performanceTags, 20)) &&
+        (!('photoUrl' in data) || isBoundedString(data.photoUrl, 0, 120000)) &&
+        data.experienceTier in ['Fresh', 'Senior'] &&
+        data.growthTier in ['Rising', 'Established', 'Featured', 'Star'] &&
+        data.rating is number && data.rating >= 0 && data.rating <= 5 &&
+        data.shootsCompleted is number && data.shootsCompleted >= 0 &&
+        data.verificationStatus in ['pending_payment', 'pending_office_verification', 'verified', 'rejected'] &&
+        data.certificateIssued is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCastingCall(data) {
+      return data.keys().hasAll([
+          'title', 'productionHouse', 'projectType', 'city', 'roleType',
+          'requiredCount', 'visibility', 'status', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'productionHouse', 'projectType', 'city', 'roleType',
+          'ageMin', 'ageMax', 'requiredSkills', 'requiredCount', 'shootDate',
+          'description', 'visibility', 'status', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.title, 3, 160) &&
+        isBoundedString(data.productionHouse, 2, 120) &&
+        data.projectType in ['Television Drama', 'Feature Film', 'Commercial / TVC', 'Music Video', 'Digital Series'] &&
+        isBoundedString(data.city, 2, 80) &&
+        data.roleType in ['Talky', 'Mute', 'Both'] &&
+        (!('ageMin' in data) || (data.ageMin is number && data.ageMin >= 1 && data.ageMin <= 100)) &&
+        (!('ageMax' in data) || (data.ageMax is number && data.ageMax >= 1 && data.ageMax <= 100)) &&
+        (!('requiredSkills' in data) || isBoundedStringList(data.requiredSkills, 15)) &&
+        data.requiredCount is number && data.requiredCount >= 1 && data.requiredCount <= 2000 &&
+        (!('shootDate' in data) || isBoundedString(data.shootDate, 0, 40)) &&
+        (!('description' in data) || isBoundedString(data.description, 0, 1500)) &&
+        data.visibility in ['public', 'internal'] &&
+        data.status in ['open', 'closed'] &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'projectCode', 'title', 'productionHouse', 'city', 'shootDate',
+          'requiredCount', 'seniorRatioPct', 'freshRatioPct', 'productionRatePkr',
+          'artistRatePkr', 'status', 'invoiceStatus', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'projectCode', 'title', 'productionHouse', 'productionHouseUid', 'city',
+          'locationAddress', 'shootDate', 'callTime', 'requiredCount', 'seniorRatioPct',
+          'freshRatioPct', 'productionRatePkr', 'artistRatePkr', 'status', 'assignedAdUid',
+          'notes', 'invoiceStatus', 'totalBilledPkr', 'totalReceivedPkr', 'createdBy',
+          'approvedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.projectCode, 3, 40) &&
+        isBoundedString(data.title, 3, 160) &&
+        isBoundedString(data.productionHouse, 2, 120) &&
+        (!('productionHouseUid' in data) || isBoundedString(data.productionHouseUid, 0, 128)) &&
+        isBoundedString(data.city, 2, 80) &&
+        (!('locationAddress' in data) || isBoundedString(data.locationAddress, 0, 240)) &&
+        isBoundedString(data.shootDate, 4, 40) &&
+        (!('callTime' in data) || isBoundedString(data.callTime, 0, 40)) &&
+        data.requiredCount is number && data.requiredCount >= 1 && data.requiredCount <= 2000 &&
+        data.seniorRatioPct is number && data.seniorRatioPct >= 0 && data.seniorRatioPct <= 100 &&
+        data.freshRatioPct is number && data.freshRatioPct >= 0 && data.freshRatioPct <= 100 &&
+        data.productionRatePkr is number && data.productionRatePkr >= 0 &&
+        data.artistRatePkr is number && data.artistRatePkr >= 0 &&
+        data.status in ['open', 'active', 'pending_closure', 'closed'] &&
+        (!('assignedAdUid' in data) || isBoundedString(data.assignedAdUid, 0, 128)) &&
+        (!('notes' in data) || isBoundedString(data.notes, 0, 1500)) &&
+        data.invoiceStatus in ['unbilled', 'billed', 'paid'] &&
+        (!('totalBilledPkr' in data) || (data.totalBilledPkr is number && data.totalBilledPkr >= 0)) &&
+        (!('totalReceivedPkr' in data) || (data.totalReceivedPkr is number && data.totalReceivedPkr >= 0)) &&
+        isValidId(data.createdBy) &&
+        (!('approvedBy' in data) || isBoundedString(data.approvedBy, 0, 128)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAssignment(data) {
+      return data.keys().hasAll([
+          'projectId', 'projectTitle', 'productionHouse', 'shootDate', 'artistId',
+          'artistUid', 'artistName', 'experienceTier', 'offerStatus',
+          'attendanceStatus', 'artistRatePkr', 'productionRatePkr', 'payoutStatus',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'projectId', 'projectTitle', 'productionHouse', 'shootDate', 'artistId',
+          'artistUid', 'artistCode', 'artistName', 'experienceTier', 'roleLabel',
+          'offerStatus', 'attendanceStatus', 'adNotes', 'adRating', 'artistRatePkr',
+          'productionRatePkr', 'payoutStatus', 'payoutRef', 'payoutMode',
+          'whatsappStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.projectId) &&
+        isBoundedString(data.projectTitle, 2, 160) &&
+        isBoundedString(data.productionHouse, 2, 120) &&
+        isBoundedString(data.shootDate, 0, 40) &&
+        isValidId(data.artistId) &&
+        isValidId(data.artistUid) &&
+        (!('artistCode' in data) || isBoundedString(data.artistCode, 0, 32)) &&
+        isBoundedString(data.artistName, 2, 120) &&
+        data.experienceTier in ['Fresh', 'Senior'] &&
+        (!('roleLabel' in data) || isBoundedString(data.roleLabel, 0, 80)) &&
+        data.offerStatus in ['sent', 'accepted', 'declined'] &&
+        data.attendanceStatus in ['pending', 'reached', 'late', 'absent'] &&
+        (!('adNotes' in data) || isBoundedString(data.adNotes, 0, 400)) &&
+        (!('adRating' in data) || (data.adRating is number && data.adRating >= 0 && data.adRating <= 5)) &&
+        data.artistRatePkr is number && data.artistRatePkr >= 0 &&
+        data.productionRatePkr is number && data.productionRatePkr >= 0 &&
+        data.payoutStatus in ['pending_closure', 'earned_unpaid', 'paid'] &&
+        (!('payoutRef' in data) || isBoundedString(data.payoutRef, 0, 100)) &&
+        (!('payoutMode' in data) || isBoundedString(data.payoutMode, 0, 40)) &&
+        (!('whatsappStatus' in data) || data.whatsappStatus in ['queued', 'sent', 'delivered', 'read', 'failed']) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProjectMessage(data) {
+      return data.keys().hasAll(['projectId', 'senderUid', 'senderName', 'senderRole', 'body', 'createdAt']) &&
+        data.keys().hasOnly(['projectId', 'senderUid', 'senderName', 'senderRole', 'body', 'createdAt']) &&
+        isValidId(data.projectId) &&
+        isValidId(data.senderUid) &&
+        isBoundedString(data.senderName, 1, 120) &&
+        isBoundedString(data.senderRole, 1, 40) &&
+        isBoundedString(data.body, 1, 1000) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll([
+          'txRef', 'direction', 'category', 'account', 'amountPkr', 'status',
+          'partyName', 'txDate', 'recordedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'txRef', 'direction', 'category', 'account', 'amountPkr', 'status',
+          'artistId', 'artistUid', 'referredArtistUid', 'projectId', 'productionHouseId',
+          'partyName', 'mobileAccount', 'notes', 'txDate', 'recordedBy',
+          'voidReason', 'voidedBy', 'voidedAtLabel', 'reversedFromRef',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.txRef, 3, 80) &&
+        data.direction in ['inflow', 'outflow'] &&
+        data.category in [
+          'registration_fee', 'certificate_fee', 'audition_fee', 'production_receivable',
+          'artist_payout', 'referral_commission', 'production_coordination_expense',
+          'office_rent', 'staff_salary', 'utilities', 'marketing',
+          'onset_conveyance_food', 'studio_equipment', 'misc_expense'
+        ] &&
+        data.account in ['JazzCash Merchant', 'Easypaisa Merchant', 'Meezan Bank', 'HBL', 'Petty Cash'] &&
+        data.amountPkr is number && data.amountPkr > 0 && data.amountPkr <= 100000000 &&
+        data.status in ['pending', 'completed', 'failed', 'voided'] &&
+        (!('artistId' in data) || isBoundedString(data.artistId, 0, 128)) &&
+        (!('artistUid' in data) || isBoundedString(data.artistUid, 0, 128)) &&
+        (!('referredArtistUid' in data) || isBoundedString(data.referredArtistUid, 0, 128)) &&
+        (!('projectId' in data) || isBoundedString(data.projectId, 0, 128)) &&
+        (!('productionHouseId' in data) || isBoundedString(data.productionHouseId, 0, 128)) &&
+        isBoundedString(data.partyName, 1, 160) &&
+        (!('mobileAccount' in data) || isBoundedString(data.mobileAccount, 0, 30)) &&
+        (!('notes' in data) || isBoundedString(data.notes, 0, 500)) &&
+        isBoundedString(data.txDate, 4, 30) &&
+        isValidId(data.recordedBy) &&
+        (!('voidReason' in data) || isBoundedString(data.voidReason, 0, 300)) &&
+        (!('voidedBy' in data) || isBoundedString(data.voidedBy, 0, 180)) &&
+        (!('voidedAtLabel' in data) || isBoundedString(data.voidedAtLabel, 0, 40)) &&
+        (!('reversedFromRef' in data) || isBoundedString(data.reversedFromRef, 0, 80)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProductionLead(data) {
+      return data.keys().hasAll([
+          'productionHouse', 'contactName', 'contactPhone', 'projectTitle',
+          'city', 'roleSummary', 'requiredCount', 'status', 'submittedBy',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'productionHouse', 'contactName', 'contactPhone', 'projectTitle',
+          'city', 'roleSummary', 'requiredCount', 'shootDates', 'status',
+          'submittedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.productionHouse, 2, 140) &&
+        isBoundedString(data.contactName, 2, 120) &&
+        isBoundedString(data.contactPhone, 7, 30) &&
+        isBoundedString(data.projectTitle, 2, 160) &&
+        isBoundedString(data.city, 2, 80) &&
+        isBoundedString(data.roleSummary, 3, 1500) &&
+        data.requiredCount is number && data.requiredCount >= 1 && data.requiredCount <= 2000 &&
+        (!('shootDates' in data) || isBoundedString(data.shootDates, 0, 80)) &&
+        data.status in ['new', 'project_opened', 'archived'] &&
+        isValidId(data.submittedBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSiteUpdate(data) {
+      return data.keys().hasAll(['title', 'category', 'summary', 'dateLabel', 'published', 'authorUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'category', 'summary', 'dateLabel', 'published', 'authorUid', 'createdAt', 'updatedAt']) &&
+        isBoundedString(data.title, 3, 180) &&
+        data.category in ['News', 'Audition', 'Past Work', 'Success Story'] &&
+        isBoundedString(data.summary, 3, 1500) &&
+        isBoundedString(data.dateLabel, 1, 60) &&
+        data.published is bool &&
+        isValidId(data.authorUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidArtistCommunication(data) {
+      return data.keys().hasAll([
+          'commRef', 'artistId', 'artistUid', 'artistCode', 'artistName', 'channel',
+          'category', 'recipientMobile', 'messageBody', 'deliveryStatus', 'sentAtLabel',
+          'sentBy', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'commRef', 'artistId', 'artistUid', 'artistCode', 'artistName', 'channel',
+          'category', 'auditionDate', 'auditionTime', 'recipientMobile', 'messageBody',
+          'deliveryStatus', 'dispatchBatchId', 'sentAtLabel', 'sentBy', 'createdAt'
+        ]) &&
+        isBoundedString(data.commRef, 3, 80) &&
+        isValidId(data.artistId) &&
+        isValidId(data.artistUid) &&
+        isBoundedString(data.artistCode, 0, 32) &&
+        isBoundedString(data.artistName, 2, 120) &&
+        data.channel in ['WhatsApp', 'SMS'] &&
+        data.category in ['audition_invite', 'audition_reminder', 'verification_update', 'payment_reminder'] &&
+        (!('auditionDate' in data) || isBoundedString(data.auditionDate, 0, 40)) &&
+        (!('auditionTime' in data) || isBoundedString(data.auditionTime, 0, 40)) &&
+        isBoundedString(data.recipientMobile, 0, 24) &&
+        isBoundedString(data.messageBody, 1, 1000) &&
+        data.deliveryStatus in ['sent', 'queued', 'failed'] &&
+        (!('dispatchBatchId' in data) || isBoundedString(data.dispatchBatchId, 0, 80)) &&
+        isBoundedString(data.sentAtLabel, 1, 40) &&
+        isValidId(data.sentBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidShowcaseItem(item) {
+      return item is map &&
+        item.keys().hasAll(['id', 'title', 'mediaType', 'year']) &&
+        item.keys().hasOnly(['id', 'title', 'mediaType', 'role', 'production', 'year', 'imageUrl', 'videoUrl', 'caption']) &&
+        isValidId(item.id) &&
+        isBoundedString(item.title, 2, 120) &&
+        item.mediaType in ['Photo', 'Video Reel', 'Drama Clip', 'Commercial', 'Editorial'] &&
+        (!('role' in item) || isBoundedString(item.role, 0, 80)) &&
+        (!('production' in item) || isBoundedString(item.production, 0, 120)) &&
+        isBoundedString(item.year, 2, 16) &&
+        (!('imageUrl' in item) || isBoundedString(item.imageUrl, 0, 95000)) &&
+        (!('videoUrl' in item) || isBoundedString(item.videoUrl, 0, 300)) &&
+        (!('caption' in item) || isBoundedString(item.caption, 0, 300));
+    }
+
+    function isValidArtistShowcase(data) {
+      return data.keys().hasAll([
+          'uid', 'artistId', 'artistCode', 'fullName', 'headline', 'city', 'age',
+          'gender', 'dialogueType', 'growthTier', 'categories', 'skills', 'languages',
+          'rating', 'shootsCompleted', 'available', 'items', 'published', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'artistId', 'artistCode', 'fullName', 'headline', 'bio', 'city', 'age',
+          'gender', 'heightCm', 'heightFeet', 'dialogueType', 'growthTier', 'categories', 'skills',
+          'performanceTags', 'languages', 'rating', 'shootsCompleted', 'available', 'coverPhotoUrl',
+          'showreelUrl', 'socialInstagram', 'socialYoutube', 'socialTiktok', 'items',
+          'published', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        isValidId(data.artistId) &&
+        isBoundedString(data.artistCode, 5, 32) &&
+        data.artistCode.matches('^BKTA-[0-9]{4}-[0-9]{5}$') &&
+        isBoundedString(data.fullName, 2, 120) &&
+        isBoundedString(data.headline, 3, 140) &&
+        (!('bio' in data) || isBoundedString(data.bio, 0, 1200)) &&
+        isBoundedString(data.city, 2, 80) &&
+        data.age is number && data.age >= 1 && data.age <= 100 &&
+        data.gender in ['Male', 'Female', 'Other'] &&
+        (!('heightCm' in data) || (data.heightCm is number && data.heightCm >= 40 && data.heightCm <= 250)) &&
+        (!('heightFeet' in data) || isBoundedString(data.heightFeet, 1, 16) || (data.heightFeet is number && data.heightFeet >= 1 && data.heightFeet <= 9)) &&
+        data.dialogueType in ['Talky', 'Mute', 'Both'] &&
+        data.growthTier in ['Rising', 'Established', 'Featured', 'Star'] &&
+        isBoundedStringList(data.categories, 10) &&
+        isBoundedStringList(data.skills, 20) &&
+        (!('performanceTags' in data) || isBoundedStringList(data.performanceTags, 20)) &&
+        isBoundedStringList(data.languages, 15) &&
+        data.rating is number && data.rating >= 0 && data.rating <= 5 &&
+        data.shootsCompleted is number && data.shootsCompleted >= 0 &&
+        data.available is bool &&
+        (!('coverPhotoUrl' in data) || isBoundedString(data.coverPhotoUrl, 0, 120000)) &&
+        (!('showreelUrl' in data) || isBoundedString(data.showreelUrl, 0, 300)) &&
+        (!('socialInstagram' in data) || isBoundedString(data.socialInstagram, 0, 200)) &&
+        (!('socialYoutube' in data) || isBoundedString(data.socialYoutube, 0, 200)) &&
+        (!('socialTiktok' in data) || isBoundedString(data.socialTiktok, 0, 200)) &&
+        data.items is list &&
+        data.items.size() <= 6 &&
+        (data.items.size() <= 0 || isValidShowcaseItem(data.items[0])) &&
+        (data.items.size() <= 1 || isValidShowcaseItem(data.items[1])) &&
+        (data.items.size() <= 2 || isValidShowcaseItem(data.items[2])) &&
+        (data.items.size() <= 3 || isValidShowcaseItem(data.items[3])) &&
+        (data.items.size() <= 4 || isValidShowcaseItem(data.items[4])) &&
+        (data.items.size() <= 5 || isValidShowcaseItem(data.items[5])) &&
+        data.published is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAudition(data) {
+      return data.keys().hasAll([
+          'artistId', 'artistUid', 'artistCode', 'artistName', 'auditionDate',
+          'studioLocation', 'officerUid', 'officerName', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'artistId', 'artistUid', 'artistCode', 'artistName', 'auditionDate', 'auditionTime',
+          'studioLocation', 'officerUid', 'officerName', 'status', 'videoClipUrl', 'notes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.artistId) &&
+        isValidId(data.artistUid) &&
+        isBoundedString(data.artistCode, 3, 32) &&
+        isBoundedString(data.artistName, 2, 120) &&
+        isBoundedString(data.auditionDate, 4, 40) &&
+        (!('auditionTime' in data) || isBoundedString(data.auditionTime, 0, 40)) &&
+        isBoundedString(data.studioLocation, 2, 120) &&
+        isValidId(data.officerUid) &&
+        isBoundedString(data.officerName, 2, 120) &&
+        data.status in ['scheduled', 'recorded', 'edited', 'delivered', 'cancelled'] &&
+        (!('videoClipUrl' in data) || isBoundedString(data.videoClipUrl, 0, 300)) &&
+        (!('notes' in data) || isBoundedString(data.notes, 0, 500)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAppNotification(data) {
+      return data.keys().hasAll(['recipientUid', 'title', 'body', 'type', 'read', 'createdBy', 'createdAt']) &&
+        data.keys().hasOnly(['recipientUid', 'title', 'body', 'type', 'read', 'linkHash', 'createdBy', 'createdAt']) &&
+        isValidId(data.recipientUid) &&
+        isBoundedString(data.title, 2, 160) &&
+        isBoundedString(data.body, 2, 500) &&
+        data.type in ['audition', 'referral', 'verification', 'shoot', 'billing', 'system'] &&
+        data.read is bool &&
+        (!('linkHash' in data) || isBoundedString(data.linkHash, 0, 120)) &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidHrRecord(data) {
+      return data.keys().hasAll([
+          'employeeCode', 'fullName', 'fatherOrGuardianName', 'cnic', 'contactWhatsapp',
+          'email', 'designation', 'joiningDate', 'monthlySalaryPkr', 'emergencyContact',
+          'dutiesSummary', 'agreementStatus', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'employeeCode', 'fullName', 'fatherOrGuardianName', 'cnic', 'contactWhatsapp',
+          'email', 'designation', 'joiningDate', 'monthlySalaryPkr', 'emergencyContact',
+          'dutiesSummary', 'termsNotes', 'agreementStatus', 'signedAtLabel', 'staffUid',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.employeeCode, 3, 40) &&
+        isBoundedString(data.fullName, 2, 120) &&
+        isBoundedString(data.fatherOrGuardianName, 2, 120) &&
+        isBoundedString(data.cnic, 5, 24) &&
+        isBoundedString(data.contactWhatsapp, 7, 24) &&
+        isBoundedString(data.email, 3, 180) &&
+        data.designation in ['owner', 'agency_manager', 'receptionist', 'registration_officer', 'talent_manager', 'social_media', 'production_house', 'casting_manager', 'accounts_manager', 'ad_coordinator', 'content_editor'] &&
+        isBoundedString(data.joiningDate, 4, 40) &&
+        data.monthlySalaryPkr is number && data.monthlySalaryPkr >= 0 &&
+        isBoundedString(data.emergencyContact, 2, 120) &&
+        isBoundedString(data.dutiesSummary, 2, 1000) &&
+        (!('termsNotes' in data) || isBoundedString(data.termsNotes, 0, 1000)) &&
+        data.agreementStatus in ['pending_signature', 'signed', 'active', 'inactive'] &&
+        (!('signedAtLabel' in data) || isBoundedString(data.signedAtLabel, 0, 40)) &&
+        (!('staffUid' in data) || isBoundedString(data.staffUid, 0, 128)) &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProductionLedger(data) {
+      return data.keys().hasAll([
+          'entityType', 'name', 'contactPerson', 'contactPhone', 'city',
+          'defaultPerHeadCoordPkr', 'totalBilledPkr', 'totalClearedPkr',
+          'totalCoordExpensePkr', 'totalCoordPaidPkr', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'entityType', 'name', 'contactPerson', 'contactPhone', 'contactEmail', 'city', 'ownerUid',
+          'defaultPerHeadCoordPkr', 'totalBilledPkr', 'totalClearedPkr',
+          'totalCoordExpensePkr', 'totalCoordPaidPkr', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.entityType in ['production_house', 'coordinator'] &&
+        isBoundedString(data.name, 2, 140) &&
+        isBoundedString(data.contactPerson, 2, 120) &&
+        isBoundedString(data.contactPhone, 7, 30) &&
+        (!('contactEmail' in data) || isBoundedString(data.contactEmail, 0, 180)) &&
+        isBoundedString(data.city, 2, 80) &&
+        (!('ownerUid' in data) || isBoundedString(data.ownerUid, 0, 128)) &&
+        data.defaultPerHeadCoordPkr is number && data.defaultPerHeadCoordPkr >= 0 &&
+        data.totalBilledPkr is number && data.totalBilledPkr >= 0 &&
+        data.totalClearedPkr is number && data.totalClearedPkr >= 0 &&
+        data.totalCoordExpensePkr is number && data.totalCoordExpensePkr >= 0 &&
+        data.totalCoordPaidPkr is number && data.totalCoordPaidPkr >= 0 &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProductionBilling(data) {
+      return data.keys().hasAll([
+          'billRef', 'ledgerId', 'productionHouseName', 'projectTitle',
+          'headCount', 'perHeadCoordRatePkr', 'totalCoordExpensePkr', 'totalBillAmountPkr',
+          'clearedAmountPkr', 'billPaymentStatus', 'coordinationPayoutStatus',
+          'dueDate', 'reminderCount', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'billRef', 'ledgerId', 'productionHouseName', 'coordinatorName', 'projectTitle', 'projectId',
+          'headCount', 'perHeadCoordRatePkr', 'totalCoordExpensePkr', 'totalBillAmountPkr',
+          'clearedAmountPkr', 'billPaymentStatus', 'coordinationPayoutStatus', 'dueDate',
+          'clearedAtLabel', 'coordPaidAtLabel', 'reminderCount', 'lastReminderAtLabel',
+          'lastReminderChannel', 'notes', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.billRef, 3, 80) &&
+        isValidId(data.ledgerId) &&
+        isBoundedString(data.productionHouseName, 2, 140) &&
+        (!('coordinatorName' in data) || isBoundedString(data.coordinatorName, 0, 120)) &&
+        isBoundedString(data.projectTitle, 2, 160) &&
+        (!('projectId' in data) || isBoundedString(data.projectId, 0, 128)) &&
+        data.headCount is number && data.headCount >= 0 && data.headCount <= 5000 &&
+        data.perHeadCoordRatePkr is number && data.perHeadCoordRatePkr >= 0 &&
+        data.totalCoordExpensePkr is number && data.totalCoordExpensePkr >= 0 &&
+        data.totalBillAmountPkr is number && data.totalBillAmountPkr >= 0 &&
+        data.clearedAmountPkr is number && data.clearedAmountPkr >= 0 &&
+        data.billPaymentStatus in ['pending', 'partially_paid', 'cleared', 'paid'] &&
+        data.coordinationPayoutStatus in ['locked_until_bill_cleared', 'eligible_payable', 'paid'] &&
+        isBoundedString(data.dueDate, 4, 40) &&
+        (!('clearedAtLabel' in data) || isBoundedString(data.clearedAtLabel, 0, 40)) &&
+        (!('coordPaidAtLabel' in data) || isBoundedString(data.coordPaidAtLabel, 0, 40)) &&
+        data.reminderCount is number && data.reminderCount >= 0 &&
+        (!('lastReminderAtLabel' in data) || isBoundedString(data.lastReminderAtLabel, 0, 40)) &&
+        (!('lastReminderChannel' in data) || data.lastReminderChannel in ['WhatsApp', 'Email', 'In-App']) &&
+        (!('notes' in data) || isBoundedString(data.notes, 0, 500)) &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProductionRegistration(data) {
+      return data.keys().hasAll([
+          'uid', 'entityType', 'companyName', 'contactPerson', 'contactPhone',
+          'contactEmail', 'city', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'entityType', 'companyName', 'contactPerson', 'contactPhone',
+          'contactEmail', 'city', 'ntnOrPortfolio', 'bio', 'status',
+          'reviewedBy', 'reviewedAtLabel', 'rejectionReason', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.entityType in ['production_house', 'coordinator'] &&
+        isBoundedString(data.companyName, 2, 140) &&
+        isBoundedString(data.contactPerson, 2, 120) &&
+        isBoundedString(data.contactPhone, 7, 30) &&
+        isBoundedString(data.contactEmail, 3, 180) &&
+        isBoundedString(data.city, 2, 80) &&
+        (!('ntnOrPortfolio' in data) || isBoundedString(data.ntnOrPortfolio, 0, 200)) &&
+        (!('bio' in data) || isBoundedString(data.bio, 0, 1000)) &&
+        data.status in ['pending_approval', 'approved', 'rejected'] &&
+        (!('reviewedBy' in data) || isBoundedString(data.reviewedBy, 0, 128)) &&
+        (!('reviewedAtLabel' in data) || isBoundedString(data.reviewedAtLabel, 0, 40)) &&
+        (!('rejectionReason' in data) || isBoundedString(data.rejectionReason, 0, 300)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTalentHireRequest(data) {
+      return data.keys().hasAll([
+          'requestRef', 'productionHouseUid', 'productionHouseName', 'coordinatorName',
+          'projectTitle', 'shootDates', 'city', 'roleNotes', 'requestedArtistId',
+          'requestedArtistCode', 'requestedArtistName', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'requestRef', 'productionHouseUid', 'productionHouseName', 'coordinatorName',
+          'projectTitle', 'shootDates', 'city', 'roleNotes', 'offeredBudgetPkr',
+          'requestedArtistId', 'requestedArtistCode', 'requestedArtistName',
+          'requestedArtistCity', 'status', 'ownerNotes', 'approvedBy',
+          'linedUpProjectId', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.requestRef, 3, 80) &&
+        isValidId(data.productionHouseUid) &&
+        isBoundedString(data.productionHouseName, 2, 140) &&
+        isBoundedString(data.coordinatorName, 2, 120) &&
+        isBoundedString(data.projectTitle, 2, 160) &&
+        isBoundedString(data.shootDates, 0, 80) &&
+        isBoundedString(data.city, 2, 80) &&
+        isBoundedString(data.roleNotes, 2, 1000) &&
+        (!('offeredBudgetPkr' in data) || (data.offeredBudgetPkr is number && data.offeredBudgetPkr >= 0)) &&
+        isValidId(data.requestedArtistId) &&
+        isBoundedString(data.requestedArtistCode, 5, 32) &&
+        isBoundedString(data.requestedArtistName, 2, 120) &&
+        (!('requestedArtistCity' in data) || isBoundedString(data.requestedArtistCity, 0, 80)) &&
+        data.status in ['pending_owner_review', 'approved_lined_up', 'declined'] &&
+        (!('ownerNotes' in data) || isBoundedString(data.ownerNotes, 0, 500)) &&
+        (!('approvedBy' in data) || isBoundedString(data.approvedBy, 0, 128)) &&
+        (!('linedUpProjectId' in data) || isBoundedString(data.linedUpProjectId, 0, 128)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicStats(data) {
+      return data.keys().hasAll(['total2027Plus', 'monthlyCountsJson', 'updatedAt']) &&
+        data.keys().hasOnly(['total2027Plus', 'monthlyCountsJson', 'lastUpdatedDate', 'updatedAt']) &&
+        data.total2027Plus is number && data.total2027Plus >= 0 && data.total2027Plus <= 1000000 &&
+        isBoundedString(data.monthlyCountsJson, 2, 2000) &&
+        (!('lastUpdatedDate' in data) || isBoundedString(data.lastUpdatedDate, 0, 40)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCompanySettingsPublic(data) {
+      return data.keys().hasAll([
+          'agencyName', 'shortName', 'proprietorName', 'superAdminEmail', 'ntn',
+          'phoneDisplay', 'whatsappRaw', 'headOfficeAddress', 'footerCopyright', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'agencyName', 'shortName', 'tagline', 'foundedYear', 'proprietorName',
+          'superAdminName', 'superAdminEmail', 'ntn', 'sstNumber', 'secpOrRegistrationNo',
+          'phoneDisplay', 'whatsappRaw', 'supportEmail', 'castingEmail', 'accountsEmail',
+          'careersEmail', 'websiteDomain', 'headOfficeAddress', 'karachiStudioHours', 'branchesJson',
+          'socialInstagram', 'socialInstagramEnabled', 'socialFacebook', 'socialFacebookEnabled',
+          'socialYoutube', 'socialYoutubeEnabled', 'socialTiktok', 'socialTiktokEnabled',
+          'socialLinkedin', 'socialLinkedinEnabled',
+          'footerCopyright', 'footerNoticeEn', 'footerNoticeUr', 'refundPolicySummary',
+          'privacySummary', 'categoriesListJson', 'skillsListJson', 'updatedBy', 'updatedAtLabel', 'updatedAt'
+        ]) &&
+        isBoundedString(data.agencyName, 2, 160) &&
+        isBoundedString(data.shortName, 2, 40) &&
+        (!('tagline' in data) || isBoundedString(data.tagline, 0, 240)) &&
+        (!('foundedYear' in data) || (data.foundedYear is number && data.foundedYear >= 1990 && data.foundedYear <= 2100)) &&
+        isBoundedString(data.proprietorName, 2, 120) &&
+        (!('superAdminName' in data) || isBoundedString(data.superAdminName, 0, 120)) &&
+        isBoundedString(data.superAdminEmail, 3, 180) &&
+        isBoundedString(data.ntn, 3, 40) &&
+        (!('sstNumber' in data) || isBoundedString(data.sstNumber, 0, 60)) &&
+        (!('secpOrRegistrationNo' in data) || isBoundedString(data.secpOrRegistrationNo, 0, 80)) &&
+        isBoundedString(data.phoneDisplay, 7, 30) &&
+        isBoundedString(data.whatsappRaw, 7, 24) &&
+        (!('supportEmail' in data) || isBoundedString(data.supportEmail, 0, 180)) &&
+        (!('castingEmail' in data) || isBoundedString(data.castingEmail, 0, 180)) &&
+        (!('accountsEmail' in data) || isBoundedString(data.accountsEmail, 0, 180)) &&
+        (!('careersEmail' in data) || isBoundedString(data.careersEmail, 0, 180)) &&
+        (!('websiteDomain' in data) || isBoundedString(data.websiteDomain, 0, 140)) &&
+        isBoundedString(data.headOfficeAddress, 5, 300) &&
+        (!('karachiStudioHours' in data) || isBoundedString(data.karachiStudioHours, 0, 160)) &&
+        (!('branchesJson' in data) || isBoundedString(data.branchesJson, 0, 2000)) &&
+        (!('socialInstagram' in data) || isBoundedString(data.socialInstagram, 0, 240)) &&
+        (!('socialInstagramEnabled' in data) || data.socialInstagramEnabled is bool) &&
+        (!('socialFacebook' in data) || isBoundedString(data.socialFacebook, 0, 240)) &&
+        (!('socialFacebookEnabled' in data) || data.socialFacebookEnabled is bool) &&
+        (!('socialYoutube' in data) || isBoundedString(data.socialYoutube, 0, 240)) &&
+        (!('socialYoutubeEnabled' in data) || data.socialYoutubeEnabled is bool) &&
+        (!('socialTiktok' in data) || isBoundedString(data.socialTiktok, 0, 240)) &&
+        (!('socialTiktokEnabled' in data) || data.socialTiktokEnabled is bool) &&
+        (!('socialLinkedin' in data) || isBoundedString(data.socialLinkedin, 0, 240)) &&
+        (!('socialLinkedinEnabled' in data) || data.socialLinkedinEnabled is bool) &&
+        isBoundedString(data.footerCopyright, 3, 240) &&
+        (!('footerNoticeEn' in data) || isBoundedString(data.footerNoticeEn, 0, 600)) &&
+        (!('footerNoticeUr' in data) || isBoundedString(data.footerNoticeUr, 0, 600)) &&
+        (!('refundPolicySummary' in data) || isBoundedString(data.refundPolicySummary, 0, 1000)) &&
+        (!('privacySummary' in data) || isBoundedString(data.privacySummary, 0, 1000)) &&
+        (!('categoriesListJson' in data) || isBoundedString(data.categoriesListJson, 0, 4000)) &&
+        (!('skillsListJson' in data) || isBoundedString(data.skillsListJson, 0, 4000)) &&
+        (!('updatedBy' in data) || isBoundedString(data.updatedBy, 0, 180)) &&
+        (!('updatedAtLabel' in data) || isBoundedString(data.updatedAtLabel, 0, 60)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCompanySettingsPrivate(data) {
+      return data.keys().hasAll(['updatedAt']) &&
+        data.keys().hasOnly([
+          'bankName', 'bankAccountTitle', 'bankAccountNumber', 'bankIban',
+          'jazzcashAccountName', 'jazzcashNumber', 'jazzcashMerchantNote',
+          'easypaisaAccountName', 'easypaisaNumber', 'easypaisaMerchantNote',
+          'internalComplianceNotes', 'updatedBy', 'updatedAtLabel', 'updatedAt'
+        ]) &&
+        (!('bankName' in data) || isBoundedString(data.bankName, 0, 120)) &&
+        (!('bankAccountTitle' in data) || isBoundedString(data.bankAccountTitle, 0, 140)) &&
+        (!('bankAccountNumber' in data) || isBoundedString(data.bankAccountNumber, 0, 80)) &&
+        (!('bankIban' in data) || isBoundedString(data.bankIban, 0, 80)) &&
+        (!('jazzcashAccountName' in data) || isBoundedString(data.jazzcashAccountName, 0, 140)) &&
+        (!('jazzcashNumber' in data) || isBoundedString(data.jazzcashNumber, 0, 40)) &&
+        (!('jazzcashMerchantNote' in data) || isBoundedString(data.jazzcashMerchantNote, 0, 240)) &&
+        (!('easypaisaAccountName' in data) || isBoundedString(data.easypaisaAccountName, 0, 140)) &&
+        (!('easypaisaNumber' in data) || isBoundedString(data.easypaisaNumber, 0, 40)) &&
+        (!('easypaisaMerchantNote' in data) || isBoundedString(data.easypaisaMerchantNote, 0, 240)) &&
+        (!('internalComplianceNotes' in data) || isBoundedString(data.internalComplianceNotes, 0, 1000)) &&
+        (!('updatedBy' in data) || isBoundedString(data.updatedBy, 0, 180)) &&
+        (!('updatedAtLabel' in data) || isBoundedString(data.updatedAtLabel, 0, 60)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCompanyDocument(data) {
+      return data.keys().hasAll(['title', 'category', 'fileName', 'fileUrlOrData', 'uploadedBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'category', 'fileName', 'mimeType', 'fileUrlOrData', 'notes', 'isPublicSafe', 'uploadedBy', 'uploadedByEmail', 'uploadedAtLabel', 'createdAt', 'updatedAt']) &&
+        isBoundedString(data.title, 2, 160) &&
+        data.category in ['ntn', 'sst', 'registration', 'bank', 'agreement', 'letterhead', 'other'] &&
+        isBoundedString(data.fileName, 1, 180) &&
+        (!('mimeType' in data) || isBoundedString(data.mimeType, 0, 120)) &&
+        isBoundedString(data.fileUrlOrData, 5, 450000) &&
+        (!('notes' in data) || isBoundedString(data.notes, 0, 500)) &&
+        (!('isPublicSafe' in data) || data.isPublicSafe is bool) &&
+        isValidId(data.uploadedBy) &&
+        (!('uploadedByEmail' in data) || isBoundedString(data.uploadedByEmail, 0, 180)) &&
+        (!('uploadedAtLabel' in data) || isBoundedString(data.uploadedAtLabel, 0, 60)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCompanyAuditEntry(data) {
+      return data.keys().hasAll(['category', 'summary', 'changedByUid', 'changedAtLabel', 'createdAt']) &&
+        data.keys().hasOnly(['category', 'summary', 'changedByUid', 'changedByEmail', 'changedAtLabel', 'previousJson', 'nextJson', 'createdAt']) &&
+        isBoundedString(data.category, 1, 80) &&
+        isBoundedString(data.summary, 2, 300) &&
+        isValidId(data.changedByUid) &&
+        (!('changedByEmail' in data) || isBoundedString(data.changedByEmail, 0, 180)) &&
+        isBoundedString(data.changedAtLabel, 2, 60) &&
+        (!('previousJson' in data) || isBoundedString(data.previousJson, 0, 4000)) &&
+        (!('nextJson' in data) || isBoundedString(data.nextJson, 0, 4000)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCorporateProfileVersion(data) {
+      return data.keys().hasAll(['versionLabel', 'format', 'generatedByUid', 'generatedAtLabel', 'createdAt']) &&
+        data.keys().hasOnly(['versionLabel', 'format', 'agencyName', 'generatedByUid', 'generatedByEmail', 'generatedAtLabel', 'settingsUpdatedAtLabel', 'metricsSnapshotJson', 'createdAt']) &&
+        isBoundedString(data.versionLabel, 2, 60) &&
+        data.format in ['pdf', 'docx'] &&
+        (!('agencyName' in data) || isBoundedString(data.agencyName, 0, 160)) &&
+        isValidId(data.generatedByUid) &&
+        (!('generatedByEmail' in data) || isBoundedString(data.generatedByEmail, 0, 180)) &&
+        isBoundedString(data.generatedAtLabel, 2, 60) &&
+        (!('settingsUpdatedAtLabel' in data) || isBoundedString(data.settingsUpdatedAtLabel, 0, 60)) &&
+        (!('metricsSnapshotJson' in data) || isBoundedString(data.metricsSnapshotJson, 0, 3000)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidVideoTestimonial(data) {
+      return data.keys().hasAll(['artistId', 'artistUid', 'artistCode', 'artistName', 'quote', 'videoUrl', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['artistId', 'artistUid', 'artistCode', 'artistName', 'city', 'roleTitle', 'quote', 'videoUrl', 'thumbnailUrl', 'status', 'reviewedBy', 'reviewedAtLabel', 'createdAt', 'updatedAt']) &&
+        isValidId(data.artistId) &&
+        isValidId(data.artistUid) &&
+        isBoundedString(data.artistCode, 5, 32) &&
+        isBoundedString(data.artistName, 2, 120) &&
+        (!('city' in data) || isBoundedString(data.city, 0, 80)) &&
+        (!('roleTitle' in data) || isBoundedString(data.roleTitle, 0, 100)) &&
+        isBoundedString(data.quote, 4, 500) &&
+        isBoundedString(data.videoUrl, 5, 450000) &&
+        (!('thumbnailUrl' in data) || isBoundedString(data.thumbnailUrl, 0, 95000)) &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        (!('reviewedBy' in data) || isBoundedString(data.reviewedBy, 0, 180)) &&
+        (!('reviewedAtLabel' in data) || isBoundedString(data.reviewedAtLabel, 0, 60)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAppRating(data) {
+      return data.keys().hasAll(['uid', 'reviewerName', 'stars', 'pointsAwarded', 'platform', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'artistId', 'artistCode', 'reviewerName', 'stars', 'feedback', 'pointsAwarded', 'platform', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        (!('artistId' in data) || isBoundedString(data.artistId, 0, 128)) &&
+        (!('artistCode' in data) || isBoundedString(data.artistCode, 0, 32)) &&
+        isBoundedString(data.reviewerName, 1, 120) &&
+        data.stars is number && data.stars >= 1 && data.stars <= 5 &&
+        (!('feedback' in data) || isBoundedString(data.feedback, 0, 600)) &&
+        data.pointsAwarded is number && data.pointsAwarded >= 0 && data.pointsAwarded <= 100 &&
+        data.platform in ['web', 'pwa'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCnicIndex(data) {
+      return data.keys().hasAll(['uid', 'artistId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'artistId', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        isValidId(data.artistId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSiteTrafficEvent(data) {
+      return data.keys().hasAll(['sessionId', 'eventType', 'source', 'dateKey', 'createdAt']) &&
+        data.keys().hasOnly(['sessionId', 'eventType', 'pageHash', 'source', 'campaign', 'city', 'area', 'dateKey', 'createdAt']) &&
+        isBoundedString(data.sessionId, 4, 120) &&
+        data.eventType in ['page_view', 'registration_started', 'registration_completed', 'whatsapp_click', 'paid_registration'] &&
+        (!('pageHash' in data) || isBoundedString(data.pageHash, 0, 120)) &&
+        isBoundedString(data.source, 1, 80) &&
+        (!('campaign' in data) || isBoundedString(data.campaign, 0, 120)) &&
+        (!('city' in data) || isBoundedString(data.city, 0, 80)) &&
+        (!('area' in data) || isBoundedString(data.area, 0, 80)) &&
+        isBoundedString(data.dateKey, 4, 20) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSocialLead(data) {
+      return data.keys().hasAll(['fullName', 'phone', 'whatsappOptIn', 'platform', 'city', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'fullName', 'phone', 'whatsappOptIn', 'platform', 'utmSource', 'utmCampaign',
+          'city', 'area', 'category', 'status', 'assignedStaffUid', 'assignedStaffName',
+          'followUpDate', 'notes', 'linkedArtistUid', 'linkedArtistCode', 'paymentStatus',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.fullName, 2, 120) &&
+        isBoundedString(data.phone, 7, 24) &&
+        data.whatsappOptIn is bool &&
+        isBoundedString(data.platform, 1, 40) &&
+        (!('utmSource' in data) || isBoundedString(data.utmSource, 0, 80)) &&
+        (!('utmCampaign' in data) || isBoundedString(data.utmCampaign, 0, 120)) &&
+        isBoundedString(data.city, 2, 80) &&
+        (!('area' in data) || isBoundedString(data.area, 0, 80)) &&
+        (!('category' in data) || isBoundedString(data.category, 0, 80)) &&
+        data.status in ['New', 'Contacted', 'Interested', 'Follow-up', 'Registered', 'Not Interested'] &&
+        (!('assignedStaffUid' in data) || isBoundedString(data.assignedStaffUid, 0, 128)) &&
+        (!('assignedStaffName' in data) || isBoundedString(data.assignedStaffName, 0, 120)) &&
+        (!('followUpDate' in data) || isBoundedString(data.followUpDate, 0, 30)) &&
+        (!('notes' in data) || isBoundedString(data.notes, 0, 600)) &&
+        (!('linkedArtistUid' in data) || isBoundedString(data.linkedArtistUid, 0, 128)) &&
+        (!('linkedArtistCode' in data) || isBoundedString(data.linkedArtistCode, 0, 32)) &&
+        (!('paymentStatus' in data) || isBoundedString(data.paymentStatus, 0, 40)) &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSocialCampaign(data) {
+      return data.keys().hasAll(['name', 'platform', 'utmSource', 'utmCampaign', 'budgetPkr', 'spentPkr', 'startDate', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'platform', 'utmSource', 'utmCampaign', 'targetZone', 'budgetPkr', 'spentPkr', 'startDate', 'endDate', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        isBoundedString(data.name, 2, 140) &&
+        data.platform in ['Instagram', 'Facebook', 'TikTok', 'Google', 'WhatsApp', 'Offline'] &&
+        isBoundedString(data.utmSource, 1, 80) &&
+        isBoundedString(data.utmCampaign, 1, 120) &&
+        (!('targetZone' in data) || isBoundedString(data.targetZone, 0, 80)) &&
+        data.budgetPkr is number && data.budgetPkr >= 0 &&
+        data.spentPkr is number && data.spentPkr >= 0 &&
+        isBoundedString(data.startDate, 4, 30) &&
+        (!('endDate' in data) || isBoundedString(data.endDate, 0, 30)) &&
+        data.status in ['draft', 'active', 'paused', 'completed'] &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMarketingExpense(data) {
+      return data.keys().hasAll(['title', 'category', 'amountPkr', 'expenseDate', 'recordedBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'category', 'platform', 'campaignId', 'area', 'amountPkr', 'expenseDate', 'notes', 'recordedBy', 'createdAt', 'updatedAt']) &&
+        isBoundedString(data.title, 2, 140) &&
+        data.category in ['paid_ads', 'content_boost', 'software', 'staff_salary', 'gateway_fee', 'other'] &&
+        (!('platform' in data) || isBoundedString(data.platform, 0, 40)) &&
+        (!('campaignId' in data) || isBoundedString(data.campaignId, 0, 128)) &&
+        (!('area' in data) || isBoundedString(data.area, 0, 80)) &&
+        data.amountPkr is number && data.amountPkr >= 0 &&
+        isBoundedString(data.expenseDate, 4, 30) &&
+        (!('notes' in data) || isBoundedString(data.notes, 0, 400)) &&
+        isValidId(data.recordedBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSocialAccount(data) {
+      return data.keys().hasAll(['platform', 'handle', 'displayName', 'connectionStatus', 'connectedBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['platform', 'handle', 'displayName', 'accountUrl', 'connectionStatus', 'permissionsScope', 'tokenExpiresAtLabel', 'followersCount', 'lastSyncedAtLabel', 'connectedBy', 'createdAt', 'updatedAt']) &&
+        data.platform in ['instagram', 'facebook', 'tiktok'] &&
+        isBoundedString(data.handle, 1, 120) &&
+        isBoundedString(data.displayName, 1, 120) &&
+        (!('accountUrl' in data) || isBoundedString(data.accountUrl, 0, 240)) &&
+        data.connectionStatus in ['connected', 'pending_oauth', 'token_expired', 'disconnected'] &&
+        (!('permissionsScope' in data) || isBoundedString(data.permissionsScope, 0, 240)) &&
+        (!('tokenExpiresAtLabel' in data) || isBoundedString(data.tokenExpiresAtLabel, 0, 60)) &&
+        (!('followersCount' in data) || (data.followersCount is number && data.followersCount >= 0)) &&
+        (!('lastSyncedAtLabel' in data) || isBoundedString(data.lastSyncedAtLabel, 0, 60)) &&
+        isValidId(data.connectedBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSocialDailyInsight(data) {
+      return data.keys().hasAll(['platform', 'dateKey', 'sourceMode', 'recordedBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['platform', 'dateKey', 'followers', 'views', 'reach', 'impressions', 'engagements', 'profileVisits', 'linkClicks', 'organicSharePct', 'paidSharePct', 'topContentTitle', 'sourceMode', 'recordedBy', 'createdAt', 'updatedAt']) &&
+        data.platform in ['instagram', 'facebook', 'tiktok'] &&
+        isBoundedString(data.dateKey, 4, 30) &&
+        (!('followers' in data) || (data.followers is number && data.followers >= 0)) &&
+        (!('views' in data) || (data.views is number && data.views >= 0)) &&
+        (!('reach' in data) || (data.reach is number && data.reach >= 0)) &&
+        (!('impressions' in data) || (data.impressions is number && data.impressions >= 0)) &&
+        (!('engagements' in data) || (data.engagements is number && data.engagements >= 0)) &&
+        (!('profileVisits' in data) || (data.profileVisits is number && data.profileVisits >= 0)) &&
+        (!('linkClicks' in data) || (data.linkClicks is number && data.linkClicks >= 0)) &&
+        (!('organicSharePct' in data) || (data.organicSharePct is number && data.organicSharePct >= 0 && data.organicSharePct <= 100)) &&
+        (!('paidSharePct' in data) || (data.paidSharePct is number && data.paidSharePct >= 0 && data.paidSharePct <= 100)) &&
+        (!('topContentTitle' in data) || isBoundedString(data.topContentTitle, 0, 160)) &&
+        data.sourceMode in ['api_sync', 'manual_verified'] &&
+        isValidId(data.recordedBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSocialContent(data) {
+      return data.keys().hasAll(['title', 'platform', 'format', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'platform', 'format', 'caption', 'hashtags', 'scheduledFor', 'status', 'mediaNote', 'createdBy', 'createdAt', 'updatedAt']) &&
+        isBoundedString(data.title, 2, 160) &&
+        data.platform in ['instagram', 'facebook', 'tiktok', 'multi'] &&
+        data.format in ['Reel', 'Video', 'Carousel', 'Story', 'Post'] &&
+        (!('caption' in data) || isBoundedString(data.caption, 0, 1500)) &&
+        (!('hashtags' in data) || isBoundedString(data.hashtags, 0, 500)) &&
+        (!('scheduledFor' in data) || isBoundedString(data.scheduledFor, 0, 40)) &&
+        data.status in ['draft', 'scheduled', 'published', 'manual_publish', 'failed'] &&
+        (!('mediaNote' in data) || isBoundedString(data.mediaNote, 0, 300)) &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSocialMessage(data) {
+      return data.keys().hasAll(['platform', 'messageType', 'senderHandle', 'body', 'replyStatus', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['platform', 'messageType', 'senderHandle', 'senderPhone', 'area', 'body', 'replyStatus', 'assignedToName', 'convertedLeadId', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.platform in ['instagram', 'facebook', 'tiktok'] &&
+        data.messageType in ['DM', 'Comment', 'Enquiry'] &&
+        isBoundedString(data.senderHandle, 1, 120) &&
+        (!('senderPhone' in data) || isBoundedString(data.senderPhone, 0, 24)) &&
+        (!('area' in data) || isBoundedString(data.area, 0, 80)) &&
+        isBoundedString(data.body, 1, 1000) &&
+        data.replyStatus in ['open', 'replied', 'converted_lead', 'archived'] &&
+        (!('assignedToName' in data) || isBoundedString(data.assignedToName, 0, 120)) &&
+        (!('convertedLeadId' in data) || isBoundedString(data.convertedLeadId, 0, 128)) &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSocialSyncLog(data) {
+      return data.keys().hasAll(['platform', 'status', 'message', 'triggeredBy', 'triggeredAtLabel', 'createdAt']) &&
+        data.keys().hasOnly(['platform', 'status', 'message', 'triggeredBy', 'triggeredAtLabel', 'createdAt']) &&
+        data.platform in ['instagram', 'facebook', 'tiktok', 'all'] &&
+        data.status in ['success', 'pending_oauth', 'error'] &&
+        isBoundedString(data.message, 2, 400) &&
+        isValidId(data.triggeredBy) &&
+        isBoundedString(data.triggeredAtLabel, 2, 60) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAiRecommendation(data) {
+      return data.keys().hasAll(['horizon', 'title', 'summary', 'confidence', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['horizon', 'title', 'summary', 'evidenceMetrics', 'dateRange', 'confidence', 'expectedOutcome', 'status', 'reviewedBy', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.horizon in ['daily', 'weekly', 'monthly'] &&
+        isBoundedString(data.title, 2, 180) &&
+        isBoundedString(data.summary, 2, 1500) &&
+        (!('evidenceMetrics' in data) || isBoundedString(data.evidenceMetrics, 0, 600)) &&
+        (!('dateRange' in data) || isBoundedString(data.dateRange, 0, 80)) &&
+        data.confidence in ['high', 'medium', 'low'] &&
+        (!('expectedOutcome' in data) || isBoundedString(data.expectedOutcome, 0, 400)) &&
+        data.status in ['pending_review', 'approved', 'dismissed', 'implemented'] &&
+        (!('reviewedBy' in data) || isBoundedString(data.reviewedBy, 0, 180)) &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCompetitorWatch(data) {
+      return data.keys().hasAll(['competitorName', 'primaryChannel', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['competitorName', 'primaryChannel', 'estimatedFollowers', 'positioningNote', 'lastReviewedDate', 'createdBy', 'createdAt', 'updatedAt']) &&
+        isBoundedString(data.competitorName, 2, 140) &&
+        isBoundedString(data.primaryChannel, 1, 60) &&
+        (!('estimatedFollowers' in data) || isBoundedString(data.estimatedFollowers, 0, 40)) &&
+        (!('positioningNote' in data) || isBoundedString(data.positioningNote, 0, 500)) &&
+        (!('lastReviewedDate' in data) || isBoundedString(data.lastReviewedDate, 0, 30)) &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && ((isAuthed() && request.auth.uid == userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isAuthed() && request.auth.uid == userId &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (incoming().portalRole == 'artist' || isAdmin());
+      allow update: if isValidId(userId) && isAuthed() && isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isSuperAdmin() || (
+            request.auth.uid == userId &&
+            incoming().portalRole == existing().portalRole &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'artistId', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isSuperAdmin();
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && ((isAuthed() && request.auth.uid == userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isSuperAdmin() && isValidAdminMarker(incoming()) && incoming().createdAt == request.time;
+      allow update, delete: if isValidId(userId) && isSuperAdmin();
+    }
+
+    match /staff_roles/{userId} {
+      allow get: if isValidId(userId) && ((isAuthed() && request.auth.uid == userId) || isAdmin() || isAgencyManager());
+      allow list: if isAdmin() || isAgencyManager();
+      allow create: if isValidId(userId) && (isSuperAdmin() || (isOwner() && incoming().role == 'production_house')) &&
+        isValidStaffRole(incoming()) &&
+        incoming().assignedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && (isSuperAdmin() || (isOwner() && incoming().role == 'production_house')) &&
+        isValidStaffRole(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(userId) && isSuperAdmin();
+    }
+
+    match /artists/{artistId} {
+      allow get: if isValidId(artistId) && (
+        (isAuthed() && (artistId == request.auth.uid || (resource != null && existing().uid == request.auth.uid))) ||
+        isAgencyStaffOrProduction()
+      );
+      allow list: if (isAuthed() && existing().uid == request.auth.uid) ||
+        isAgencyStaffOrProduction();
+      allow create: if isValidId(artistId) && isAuthed() && isValidArtist(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          (
+            incoming().uid == request.auth.uid &&
+            incoming().rating == 0 &&
+            incoming().shootsCompleted == 0 &&
+            incoming().totalEarned == 0 &&
+            incoming().totalPaid == 0 &&
+            incoming().experienceTier == 'Fresh' &&
+            incoming().growthTier == 'Rising' &&
+            incoming().verificationStatus in ['pending_payment', 'pending_office_verification'] &&
+            incoming().registrationFeeStatus in ['unpaid', 'pending_confirmation'] &&
+            (!('referralRewardPaid' in incoming()) || incoming().referralRewardPaid == false)
+          ) || isPiiAuthorizedStaff()
+        );
+      allow update: if isValidId(artistId) && isAuthed() && isValidArtist(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().artistCode == existing().artistCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isSuperAdmin() ||
+          (isOwner() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName', 'city', 'area', 'gender', 'heightCm', 'heightFeet', 'categories', 'skills',
+            'experienceTier', 'growthTier', 'rating', 'ratingCount', 'internalRating',
+            'verificationStatus', 'auditionDate', 'auditionNotes', 'offersReceived',
+            'performanceTags', 'available', 'shootsCompleted', 'updatedAt'
+          ])) ||
+          (isRegistrationOfficer() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName', 'city', 'area', 'gender', 'heightCm', 'heightFeet', 'categories', 'skills',
+            'experienceTier', 'growthTier', 'rating', 'ratingCount', 'internalRating',
+            'verificationStatus', 'registrationFeeStatus', 'auditionDate', 'auditionNotes',
+            'offersReceived', 'performanceTags', 'available', 'photoUrl', 'updatedAt'
+          ])) ||
+          (isReceptionist() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'auditionDate', 'auditionNotes', 'updatedAt'
+          ])) ||
+          (isTalentManager() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'rating', 'ratingCount', 'internalRating', 'shootsCompleted', 'updatedAt'
+          ])) ||
+          (isProductionHouse() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'rating', 'ratingCount', 'internalRating', 'updatedAt'
+          ])) ||
+          (isAccountsManager() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'registrationFeeStatus', 'registrationFeeAmount', 'paymentMethod',
+            'totalEarned', 'totalPaid', 'referralRewardPaid', 'referralEarningsPkr',
+            'referredCount', 'verificationStatus', 'updatedAt'
+          ])) ||
+          (existing().uid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName', 'city', 'area', 'age', 'gender', 'categories', 'dialogueType', 'experienceYears', 'isMinor',
+            'heightCm', 'heightFeet', 'weightKg', 'complexion', 'eyeColor', 'build', 'hair',
+            'skills', 'languages', 'available', 'photoUrl', 'socialInstagram', 'socialTiktok',
+            'socialFacebook', 'socialYoutube', 'bio', 'registrationFeeStatus',
+            'registrationFeeAmount', 'paymentMethod', 'verificationStatus',
+            'appRated', 'appRatingScore', 'appRatingPoints', 'utmSource', 'utmCampaign', 'updatedAt'
+          ]) && (
+            incoming().registrationFeeStatus == existing().registrationFeeStatus ||
+            incoming().registrationFeeStatus in ['unpaid', 'pending_confirmation']
+          ) && (
+            incoming().verificationStatus == existing().verificationStatus ||
+            (existing().verificationStatus == 'pending_payment' && incoming().verificationStatus == 'pending_office_verification')
+          ) && (
+            !('appRatingPoints' in incoming()) ||
+            incoming().appRatingPoints <= 25 ||
+            ('appRatingPoints' in existing() && incoming().appRatingPoints == existing().appRatingPoints)
+          ))
+        );
+      allow delete: if isValidId(artistId) && isSuperAdmin();
+
+      match /private/{docId} {
+        allow get: if isValidId(artistId) && isValidId(docId) && docId == 'pii' && isAuthed() && (
+          (exists(/databases/$(database)/documents/artists/$(artistId)) &&
+            get(/databases/$(database)/documents/artists/$(artistId)).data.uid == request.auth.uid) ||
+          isPiiAuthorizedStaff()
+        );
+        allow list: if false;
+        allow create: if isValidId(artistId) && isValidId(docId) && docId == 'pii' && isAuthed() &&
+          isValidArtistPII(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/artists/$(artistId)) && (
+            (
+              incoming().uid == request.auth.uid &&
+              get(/databases/$(database)/documents/artists/$(artistId)).data.uid == request.auth.uid
+            ) || isPiiAuthorizedStaff()
+          );
+        allow update: if isValidId(artistId) && isValidId(docId) && docId == 'pii' && isAuthed() &&
+          isValidArtistPII(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isSuperAdmin() || (
+              isRegistrationOfficer() &&
+              incoming().get('cnic', '') == existing().get('cnic', '') &&
+              incoming().get('maskedCnic', '') == existing().get('maskedCnic', '')
+            ) || (
+              get(/databases/$(database)/documents/artists/$(artistId)).data.uid == request.auth.uid &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'fatherOrHusbandName', 'dob', 'nationality', 'residentialAddress', 'postalCode',
+                'mobile1', 'mobile1Whatsapp', 'mobile2',
+                'guardianName', 'guardianCnic', 'childBForm', 'guardianConsent', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(artistId) && isValidId(docId) && isSuperAdmin();
+      }
+    }
+
+    match /cnic_index/{cnicHash} {
+      allow get: if isValidId(cnicHash) && cnicHash.size() == 64;
+      allow list: if false;
+      allow create: if isValidId(cnicHash) && cnicHash.size() == 64 && isAuthed() &&
+        isValidCnicIndex(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (incoming().uid == request.auth.uid || isSuperAdmin());
+      allow update, delete: if isValidId(cnicHash) && isSuperAdmin();
+    }
+
+    match /public_verifications/{artistCode} {
+      allow get: if isValidId(artistCode) && (resource == null || existing().artistCode == artistCode);
+      allow list: if existing().verificationStatus == 'verified' || isAgencyStaff();
+      allow create: if isValidId(artistCode) && isAuthed() && isValidPublicVerification(incoming()) &&
+        incoming().artistCode == artistCode &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/artists/$(incoming().artistId)) && (
+          isRegistrationOfficer() || incoming().uid == request.auth.uid
+        );
+      allow update: if isValidId(artistCode) && isAuthed() && isValidPublicVerification(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().artistId == existing().artistId &&
+        incoming().artistCode == existing().artistCode &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || isRegistrationOfficer() || isTalentManager() || isAccountsManager() ||
+          (existing().uid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName', 'city', 'categories', 'photoUrl', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(artistCode) && isSuperAdmin();
+    }
+
+    match /casting_calls/{callId} {
+      allow get: if isValidId(callId) && (existing().visibility == 'public' || isAuthed());
+      allow list: if existing().visibility == 'public' || isAuthed();
+      allow create: if isValidId(callId) && (isRegistrationOfficer() || isSocialMedia()) && isValidCastingCall(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(callId) && (isRegistrationOfficer() || isSocialMedia()) && isValidCastingCall(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(callId) && isSuperAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (
+        (isAuthed() && existing().productionHouseUid == request.auth.uid) ||
+        isAgencyStaff()
+      );
+      allow list: if (isAuthed() && existing().productionHouseUid == request.auth.uid) ||
+        isAgencyStaff();
+      allow create: if isValidId(projectId) && (isRegistrationOfficer() || isAgencyManager()) && isValidProject(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(projectId) && isAuthed() && isValidProject(incoming()) &&
+        incoming().projectCode == existing().projectCode &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().status != 'closed' && (
+              (isRegistrationOfficer() && incoming().status != 'closed' && incoming().diff(existing()).affectedKeys().hasOnly([
+                'title', 'city', 'locationAddress', 'shootDate', 'callTime', 'requiredCount',
+                'seniorRatioPct', 'freshRatioPct', 'status', 'assignedAdUid', 'notes', 'updatedAt'
+              ])) ||
+              (isTalentManager() && incoming().status in ['active', 'pending_closure'] && incoming().diff(existing()).affectedKeys().hasOnly([
+                'status', 'notes', 'updatedAt'
+              ])) ||
+              (isAccountsManager() && incoming().diff(existing()).affectedKeys().hasOnly([
+                'productionRatePkr', 'artistRatePkr', 'invoiceStatus', 'totalBilledPkr',
+                'totalReceivedPkr', 'updatedAt'
+              ]))
+            )
+          )
+        );
+      allow delete: if isValidId(projectId) && isSuperAdmin();
+    }
+
+    match /assignments/{assignmentId} {
+      allow get: if isValidId(assignmentId) && isAuthed() && (
+        existing().artistUid == request.auth.uid || isAgencyStaff()
+      );
+      allow list: if (isAuthed() && existing().artistUid == request.auth.uid) || isAgencyStaff();
+      allow create: if isValidId(assignmentId) && isRegistrationOfficer() && isValidAssignment(incoming()) &&
+        exists(/databases/$(database)/documents/projects/$(incoming().projectId)) &&
+        exists(/databases/$(database)/documents/artists/$(incoming().artistId)) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(assignmentId) && isAuthed() && isValidAssignment(incoming()) &&
+        incoming().projectId == existing().projectId &&
+        incoming().artistId == existing().artistId &&
+        incoming().artistUid == existing().artistUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().artistUid == request.auth.uid && existing().offerStatus == 'sent' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['offerStatus', 'updatedAt'])) ||
+          (isTalentManager() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'attendanceStatus', 'adNotes', 'adRating', 'updatedAt'
+          ])) ||
+          (isRegistrationOfficer() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'roleLabel', 'offerStatus', 'whatsappStatus', 'updatedAt'
+          ])) ||
+          (isAccountsManager() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'artistRatePkr', 'productionRatePkr', 'payoutStatus', 'payoutRef', 'payoutMode', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(assignmentId) && isSuperAdmin();
+    }
+
+    match /project_messages/{messageId} {
+      allow get: if isValidId(messageId) && isAuthed() && (
+        existing().senderUid == request.auth.uid ||
+        exists(/databases/$(database)/documents/assignments/$(existing().projectId + '_' + request.auth.uid)) ||
+        isAgencyStaff()
+      );
+      allow list: if (isAuthed() && (
+          existing().senderUid == request.auth.uid ||
+          exists(/databases/$(database)/documents/assignments/$(existing().projectId + '_' + request.auth.uid))
+        )) || isAgencyStaff();
+      allow create: if isValidId(messageId) && isAuthed() && isValidProjectMessage(incoming()) &&
+        exists(/databases/$(database)/documents/projects/$(incoming().projectId)) &&
+        incoming().senderUid == request.auth.uid &&
+        incoming().createdAt == request.time && (
+          isAgencyStaff() ||
+          exists(/databases/$(database)/documents/assignments/$(incoming().projectId + '_' + request.auth.uid))
+        );
+      allow delete: if isValidId(messageId) && isSuperAdmin();
+    }
+
+    match /transactions/{txId} {
+      allow get: if isValidId(txId) && isAuthed() && (
+        existing().artistUid == request.auth.uid || existing().recordedBy == request.auth.uid ||
+        isBillingAuthorizedStaff()
+      );
+      allow list: if (isAuthed() && existing().artistUid == request.auth.uid) ||
+        isBillingAuthorizedStaff();
+      allow create: if isValidId(txId) && isAuthed() && isValidTransaction(incoming()) &&
+        incoming().recordedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAccountsManager() || (
+            incoming().direction == 'inflow' &&
+            incoming().category in ['registration_fee', 'certificate_fee'] &&
+            incoming().account in ['JazzCash Merchant', 'Easypaisa Merchant', 'Petty Cash'] &&
+            incoming().status == 'pending' &&
+            incoming().artistUid == request.auth.uid
+          )
+        );
+      allow update: if isValidId(txId) && isAuthed() && isValidTransaction(incoming()) &&
+        incoming().txRef == existing().txRef &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isSuperAdmin() || (
+            isAccountsManager() &&
+            existing().status == 'pending' &&
+            incoming().status in ['completed', 'failed']
+          )
+        );
+      allow delete: if isValidId(txId) && isSuperAdmin();
+    }
+
+    match /production_leads/{leadId} {
+      allow get: if isValidId(leadId) && isAuthed() && (
+        existing().submittedBy == request.auth.uid || isRegistrationOfficer()
+      );
+      allow list: if (isAuthed() && existing().submittedBy == request.auth.uid) || isRegistrationOfficer();
+      allow create: if isValidId(leadId) && isAuthed() && isValidProductionLead(incoming()) &&
+        incoming().submittedBy == request.auth.uid &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(leadId) && (isRegistrationOfficer() || isAgencyManager()) && isValidProductionLead(incoming()) &&
+        incoming().submittedBy == existing().submittedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(leadId) && isSuperAdmin();
+    }
+
+    match /updates/{updateId} {
+      allow get: if isValidId(updateId) && (existing().published == true || isSocialMedia());
+      allow list: if existing().published == true || isSocialMedia();
+      allow create: if isValidId(updateId) && isSocialMedia() && isValidSiteUpdate(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(updateId) && isSocialMedia() && isValidSiteUpdate(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(updateId) && isSuperAdmin();
+    }
+
+    match /artist_communications/{commId} {
+      allow get: if isValidId(commId) && isAuthed() && (
+        existing().artistUid == request.auth.uid || isAgencyStaff()
+      );
+      allow list: if (isAuthed() && existing().artistUid == request.auth.uid) || isAgencyStaff();
+      allow create: if isValidId(commId) && isAgencyStaff() && isValidArtistCommunication(incoming()) &&
+        incoming().sentBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(commId) && isAgencyStaff() && isValidArtistCommunication(incoming()) &&
+        incoming().commRef == existing().commRef &&
+        incoming().artistId == existing().artistId &&
+        incoming().artistUid == existing().artistUid &&
+        incoming().sentBy == existing().sentBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['deliveryStatus']);
+      allow delete: if isValidId(commId) && isSuperAdmin();
+    }
+
+    match /artist_showcases/{artistId} {
+      allow get: if isValidId(artistId) && isAuthed() && (
+        artistId == request.auth.uid ||
+        (resource != null && existing().uid == request.auth.uid) ||
+        isAgencyStaffOrProduction()
+      );
+      allow list: if isAuthed() && (
+        existing().uid == request.auth.uid ||
+        isAgencyStaffOrProduction()
+      );
+      allow create: if isValidId(artistId) && isAuthed() && isValidArtistShowcase(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/artists/$(artistId)) && (
+          isRegistrationOfficer() || (
+            artistId == request.auth.uid &&
+            incoming().uid == request.auth.uid &&
+            incoming().artistId == artistId &&
+            get(/databases/$(database)/documents/artists/$(artistId)).data.uid == request.auth.uid &&
+            get(/databases/$(database)/documents/artists/$(artistId)).data.verificationStatus == 'verified' &&
+            incoming().artistCode == get(/databases/$(database)/documents/artists/$(artistId)).data.artistCode &&
+            incoming().growthTier == get(/databases/$(database)/documents/artists/$(artistId)).data.growthTier &&
+            incoming().rating == get(/databases/$(database)/documents/artists/$(artistId)).data.rating &&
+            incoming().shootsCompleted == get(/databases/$(database)/documents/artists/$(artistId)).data.shootsCompleted
+          )
+        );
+      allow update: if isValidId(artistId) && isAuthed() && isValidArtistShowcase(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().artistId == existing().artistId &&
+        incoming().artistCode == existing().artistCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isRegistrationOfficer() || (
+            existing().uid == request.auth.uid &&
+            artistId == request.auth.uid &&
+            get(/databases/$(database)/documents/artists/$(artistId)).data.verificationStatus == 'verified' &&
+            incoming().growthTier == get(/databases/$(database)/documents/artists/$(artistId)).data.growthTier &&
+            incoming().rating == get(/databases/$(database)/documents/artists/$(artistId)).data.rating &&
+            incoming().shootsCompleted == get(/databases/$(database)/documents/artists/$(artistId)).data.shootsCompleted &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'headline', 'bio', 'city', 'age', 'gender', 'heightCm', 'heightFeet',
+              'dialogueType', 'categories', 'skills', 'languages', 'available',
+              'coverPhotoUrl', 'showreelUrl', 'socialInstagram', 'socialYoutube',
+              'socialTiktok', 'items', 'published', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(artistId) && (isSuperAdmin() || (isAuthed() && existing().uid == request.auth.uid));
+    }
+
+    match /auditions/{auditionId} {
+      allow get: if isValidId(auditionId) && isAuthed() && (
+        existing().artistUid == request.auth.uid || isAgencyStaff()
+      );
+      allow list: if (isAuthed() && existing().artistUid == request.auth.uid) || isAgencyStaff();
+      allow create: if isValidId(auditionId) && isPiiAuthorizedStaff() && isValidAudition(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(auditionId) && isPiiAuthorizedStaff() && isValidAudition(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(auditionId) && isSuperAdmin();
+    }
+
+    match /notifications/{notifId} {
+      allow get: if isValidId(notifId) && isAuthed() && (
+        existing().recipientUid == request.auth.uid || isAgencyStaff()
+      );
+      allow list: if (isAuthed() && existing().recipientUid == request.auth.uid) || isAgencyStaff();
+      allow create: if isValidId(notifId) && isAuthed() && isValidAppNotification(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time && (
+          isAgencyStaff() || incoming().recipientUid == request.auth.uid
+        );
+      allow update: if isValidId(notifId) && isAuthed() && isValidAppNotification(incoming()) &&
+        incoming().recipientUid == existing().recipientUid &&
+        incoming().createdAt == existing().createdAt &&
+        (isAgencyStaff() || (existing().recipientUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['read'])));
+      allow delete: if isValidId(notifId) && isSuperAdmin();
+    }
+
+    match /hr_records/{hrId} {
+      allow get, list: if isAdmin() || isAgencyManager();
+      allow create: if isValidId(hrId) && (isSuperAdmin() || isAgencyManager()) && isValidHrRecord(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(hrId) && (isSuperAdmin() || isAgencyManager()) && isValidHrRecord(incoming()) &&
+        incoming().employeeCode == existing().employeeCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(hrId) && isSuperAdmin();
+    }
+
+    match /production_ledgers/{ledgerId} {
+      allow get, list: if (isProductionHouse() && existing().ownerUid == request.auth.uid) ||
+        isBillingAuthorizedStaff();
+      allow create: if isValidId(ledgerId) && isBillingAuthorizedStaff() && isValidProductionLedger(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(ledgerId) && isBillingAuthorizedStaff() && isValidProductionLedger(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(ledgerId) && isSuperAdmin();
+    }
+
+    match /production_billings/{billingId} {
+      allow get, list: if isBillingOrProduction();
+      allow create: if isValidId(billingId) && (isSuperAdmin() || isAccountsManager() || isAgencyManager()) && isValidProductionBilling(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(billingId) && isAuthed() && isValidProductionBilling(incoming()) &&
+        incoming().billRef == existing().billRef &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isSuperAdmin() ||
+          isAccountsManager() ||
+          isAgencyManager() ||
+          (isOwner() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'reminderCount', 'lastReminderAtLabel', 'lastReminderChannel', 'notes', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(billingId) && isSuperAdmin();
+    }
+
+    match /production_registrations/{userId} {
+      allow get: if isValidId(userId) && isAuthed() && (
+        request.auth.uid == userId || isAdmin() || isAgencyManager()
+      );
+      allow list: if isAdmin() || isAgencyManager();
+      allow create: if isValidId(userId) && isAuthed() && isValidProductionRegistration(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isSuperAdmin() || (
+            request.auth.uid == userId &&
+            incoming().uid == request.auth.uid &&
+            incoming().status == 'pending_approval'
+          )
+        );
+      allow update: if isValidId(userId) && isAuthed() && isValidProductionRegistration(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || isAgencyManager() || (
+            request.auth.uid == userId &&
+            existing().status != 'approved' &&
+            incoming().status == 'pending_approval' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'entityType', 'companyName', 'contactPerson', 'contactPhone',
+              'contactEmail', 'city', 'ntnOrPortfolio', 'bio', 'status', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(userId) && isSuperAdmin();
+    }
+
+    match /talent_requests/{requestId} {
+      allow get: if isValidId(requestId) && isAuthed() && (
+        isAdmin() || isAgencyManager() ||
+        (isProductionHouse() && existing().productionHouseUid == request.auth.uid)
+      );
+      allow list: if isAdmin() || isAgencyManager() ||
+        (isProductionHouse() && existing().productionHouseUid == request.auth.uid);
+      allow create: if isValidId(requestId) && isAuthed() && isValidTalentHireRequest(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isSuperAdmin() || (
+            isProductionHouse() &&
+            incoming().productionHouseUid == request.auth.uid &&
+            incoming().status == 'pending_owner_review'
+          )
+        );
+      allow update: if isValidId(requestId) && isAuthed() && isValidTalentHireRequest(incoming()) &&
+        incoming().requestRef == existing().requestRef &&
+        incoming().productionHouseUid == existing().productionHouseUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || isAgencyManager()
+        );
+      allow delete: if isValidId(requestId) && isSuperAdmin();
+    }
+
+    match /public_stats/{statId} {
+      allow get: if isValidId(statId);
+      allow list: if isAgencyStaff();
+      allow create, update: if isValidId(statId) && isAuthed() &&
+        isAgencyStaff() &&
+        isValidPublicStats(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(statId) && isSuperAdmin();
+    }
+
+    match /company_settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'public';
+      allow list: if isAdmin() || isAgencyManager();
+      allow create, update: if isValidId(settingId) && settingId == 'public' &&
+        (isSuperAdmin() || isOwner()) &&
+        isValidCompanySettingsPublic(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /company_settings_private/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'banking' && (isSuperAdmin() || isOwner() || isAccountsManager());
+      allow list: if isSuperAdmin() || isOwner() || isAccountsManager();
+      allow create, update: if isValidId(settingId) && settingId == 'banking' &&
+        (isSuperAdmin() || isOwner()) &&
+        isValidCompanySettingsPrivate(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /company_documents/{docId} {
+      allow get, list: if isAdmin() || isAgencyManager() || isAccountsManager();
+      allow create: if isValidId(docId) && (isSuperAdmin() || isOwner() || isAgencyManager()) &&
+        isValidCompanyDocument(incoming()) &&
+        incoming().uploadedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(docId) && (isSuperAdmin() || isOwner() || isAgencyManager()) &&
+        isValidCompanyDocument(incoming()) &&
+        incoming().uploadedBy == existing().uploadedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(docId) && isSuperAdmin();
+    }
+
+    match /company_settings_audit/{auditId} {
+      allow get, list: if isSuperAdmin() || isOwner() || isAgencyManager();
+      allow create: if isValidId(auditId) && (isSuperAdmin() || isOwner()) &&
+        isValidCompanyAuditEntry(incoming()) &&
+        incoming().changedByUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /corporate_profile_history/{versionId} {
+      allow get, list: if isAdmin() || isAgencyManager();
+      allow create: if isValidId(versionId) && (isAdmin() || isAgencyManager()) &&
+        isValidCorporateProfileVersion(incoming()) &&
+        incoming().generatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /video_testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId) && (
+        existing().status == 'approved' ||
+        isAdmin() ||
+        isAgencyManager() ||
+        isSocialMedia() ||
+        (isAuthed() && existing().artistUid == request.auth.uid)
+      );
+      allow list: if existing().status == 'approved' ||
+        isAdmin() ||
+        isAgencyManager() ||
+        isSocialMedia() ||
+        (isAuthed() && existing().artistUid == request.auth.uid);
+      allow create: if isValidId(testimonialId) && isAuthed() &&
+        isValidVideoTestimonial(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || isAgencyManager() || (
+            incoming().artistUid == request.auth.uid &&
+            incoming().status == 'pending'
+          )
+        );
+      allow update: if isValidId(testimonialId) && (isAdmin() || isAgencyManager() || isSocialMedia()) &&
+        isValidVideoTestimonial(incoming()) &&
+        incoming().artistUid == existing().artistUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(testimonialId) && (isSuperAdmin() || isAdmin());
+    }
+
+    match /app_ratings/{ratingId} {
+      allow get: if isValidId(ratingId) && (
+        (isAuthed() && ratingId == request.auth.uid) ||
+        isAdmin() ||
+        isAgencyManager()
+      );
+      allow list: if isAdmin() || isAgencyManager() ||
+        (isAuthed() && existing().uid == request.auth.uid);
+      allow create: if isValidId(ratingId) && isAuthed() && ratingId == request.auth.uid &&
+        isValidAppRating(incoming()) &&
+        incoming().pointsAwarded <= 25 &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(ratingId) && isAuthed() && ratingId == request.auth.uid &&
+        isValidAppRating(incoming()) &&
+        (incoming().pointsAwarded <= 25 || incoming().pointsAwarded == existing().pointsAwarded) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(ratingId) && isSuperAdmin();
+    }
+
+    match /site_traffic_events/{eventId} {
+      allow get, list: if isAgencyStaff();
+      allow create: if isValidId(eventId) && isValidSiteTrafficEvent(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(eventId) && isSuperAdmin();
+    }
+
+    match /social_leads/{leadId} {
+      allow get, list: if isAgencyStaff() || (isAuthed() && existing().linkedArtistUid == request.auth.uid);
+      allow create: if isValidId(leadId) && isAuthed() && isValidSocialLead(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAgencyStaff() ||
+          (incoming().linkedArtistUid == request.auth.uid && incoming().status == 'Registered')
+        );
+      allow update: if isValidId(leadId) && isAuthed() && isValidSocialLead(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAgencyStaff();
+      allow delete: if isValidId(leadId) && (isSuperAdmin() || isAdmin());
+    }
+
+    match /social_campaigns/{campaignId} {
+      allow get, list: if isAgencyStaff();
+      allow create: if isValidId(campaignId) && isAuthed() && isValidSocialCampaign(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isGrowthOperator();
+      allow update: if isValidId(campaignId) && isAuthed() && isValidSocialCampaign(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isGrowthOperator();
+      allow delete: if isValidId(campaignId) && (isSuperAdmin() || isAdmin());
+    }
+
+    match /marketing_expenses/{expenseId} {
+      allow get, list: if isAgencyStaff();
+      allow create: if isValidId(expenseId) && isAuthed() && isValidMarketingExpense(incoming()) &&
+        incoming().recordedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isBillingAuthorizedStaff() || isSocialMedia());
+      allow update: if isValidId(expenseId) && isAuthed() && isValidMarketingExpense(incoming()) &&
+        incoming().recordedBy == existing().recordedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (isBillingAuthorizedStaff() || isSocialMedia());
+      allow delete: if isValidId(expenseId) && (isSuperAdmin() || isAdmin());
+    }
+
+    match /social_accounts/{accountId} {
+      allow get, list: if isAgencyStaff();
+      allow create: if isValidId(accountId) && isAuthed() && isValidSocialAccount(incoming()) &&
+        incoming().connectedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isGrowthOperator();
+      allow update: if isValidId(accountId) && isAuthed() && isValidSocialAccount(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isGrowthOperator();
+      allow delete: if isValidId(accountId) && (isSuperAdmin() || isAdmin());
+    }
+
+    match /social_daily_insights/{insightId} {
+      allow get, list: if isAgencyStaff();
+      allow create: if isValidId(insightId) && isAuthed() && isValidSocialDailyInsight(incoming()) &&
+        incoming().recordedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isGrowthOperator();
+      allow update: if isValidId(insightId) && isAuthed() && isValidSocialDailyInsight(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isGrowthOperator();
+      allow delete: if isValidId(insightId) && (isSuperAdmin() || isAdmin());
+    }
+
+    match /social_content/{contentId} {
+      allow get, list: if isAgencyStaff();
+      allow create: if isValidId(contentId) && isAuthed() && isValidSocialContent(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isGrowthOperator();
+      allow update: if isValidId(contentId) && isAuthed() && isValidSocialContent(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isGrowthOperator();
+      allow delete: if isValidId(contentId) && (isSuperAdmin() || isAdmin());
+    }
+
+    match /social_messages/{messageId} {
+      allow get, list: if isAgencyStaff();
+      allow create: if isValidId(messageId) && isAuthed() && isValidSocialMessage(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isGrowthOperator();
+      allow update: if isValidId(messageId) && isAuthed() && isValidSocialMessage(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isGrowthOperator();
+      allow delete: if isValidId(messageId) && (isSuperAdmin() || isAdmin());
+    }
+
+    match /social_sync_logs/{logId} {
+      allow get, list: if isAgencyStaff();
+      allow create: if isValidId(logId) && isAuthed() && isValidSocialSyncLog(incoming()) &&
+        incoming().triggeredBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isGrowthOperator();
+      allow update: if false;
+      allow delete: if isValidId(logId) && isSuperAdmin();
+    }
+
+    match /ai_recommendations/{recId} {
+      allow get, list: if isAgencyStaff();
+      allow create: if isValidId(recId) && isAuthed() && isValidAiRecommendation(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isGrowthOperator();
+      allow update: if isValidId(recId) && isAuthed() && isValidAiRecommendation(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isGrowthOperator();
+      allow delete: if isValidId(recId) && (isSuperAdmin() || isAdmin());
+    }
+
+    match /competitor_watch/{compId} {
+      allow get, list: if isAgencyStaff();
+      allow create: if isValidId(compId) && isAuthed() && isValidCompetitorWatch(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isGrowthOperator();
+      allow update: if isValidId(compId) && isAuthed() && isValidCompetitorWatch(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isGrowthOperator();
+      allow delete: if isValidId(compId) && (isSuperAdmin() || isAdmin());
+    }
+  }
+}

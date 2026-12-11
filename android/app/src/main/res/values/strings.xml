@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BKTA</string>
+    <string name="app_full_name">Bushra Khan Talent Agency</string>
+    <string name="offline_title">No Internet Connection</string>
+    <string name="offline_subtitle">BKTA requires an active connection to sync your Artist ID, Casting Calls &amp; Studio Accounts.</string>
+    <string name="retry_connection">Retry Connection</string>
+</resources>

@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #070709;
+  --color-obsidian-elevated: #111116;
+  --color-obsidian-deep: #0B0B0F;
+  --color-gold: #D4AF37;
+  --color-gold-bright: #F3E5AB;
+  --color-gold-deep: #C59B27;
+  --color-ivory: #F7F3E8;
+  --color-slate-mute: #A8A6B3;
+  --color-line: #28241C;
+  --color-crimson: #E11D48;
+  --color-emerald: #10B981;
+
+  --font-display: "Cinzel", "Playfair Display", Georgia, serif;
+  --font-serif: "Playfair Display", "Cinzel", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Space Grotesk", ui-monospace, monospace;
+  --font-urdu: "Noto Nastaliq Urdu", "Noto Sans Arabic", system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #070709;
+    color: #F7F3E8;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: rgba(212, 175, 55, 0.22);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  [dir="rtl"] {
+    font-family: var(--font-urdu);
+  }
+
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+/* Luxury Obsidian Noir & Champagne Gold surface utilities */
+.bkta-spotlight {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -10%, rgba(212, 175, 55, 0.10), transparent 70%),
+    radial-gradient(circle at 85% 20%, rgba(212, 175, 55, 0.05), transparent 45%);
+}
+
+.bkta-filmgrain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+.bkta-glass {
+  background: rgba(17, 17, 22, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  box-shadow: 0 10px 35px -12px rgba(0, 0, 0, 0.72);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bkta-glass:hover {
+  border-color: rgba(212, 175, 55, 0.44);
+  box-shadow: 0 14px 42px -12px rgba(212, 175, 55, 0.14);
+}
+
+.bkta-gold-gradient {
+  background: linear-gradient(135deg, #C59B27 0%, #F3E5AB 52%, #D4AF37 100%);
+  color: #070709;
+}
+
+.bkta-gold-text {
+  background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 60%, #C59B27 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes bktaMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.bkta-slider-track {
+  display: flex;
+  width: max-content;
+  animation: bktaMarquee 38s linear infinite;
+}
+
+.bkta-slider-track:hover {
+  animation-play-state: paused;
+}
+
+/* Custom dark scrollbar matching Obsidian Noir & Champagne Gold theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070709;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2C271D;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #D4AF37;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #070709 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-card {
+    background: #ffffff !important;
+    color: #070709 !important;
+    border: 2px solid #D4AF37 !important;
+    box-shadow: none !important;
+  }
+
+  #bkta-printable-id-sheet,
+  #bkta-printable-agreement-sheet {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .bkta-cnic-print-card {
+    width: 85.6mm !important;
+    height: 53.98mm !important;
+    max-width: 85.6mm !important;
+    min-width: 85.6mm !important;
+    max-height: 53.98mm !important;
+    min-height: 53.98mm !important;
+    margin: 0 auto;
+    overflow: hidden !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
+
+.bkta-cnic-aspect {
+  aspect-ratio: 85.6 / 53.98;
+}
